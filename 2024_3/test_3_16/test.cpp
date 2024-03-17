@@ -101,34 +101,34 @@ using namespace std;
 //	/*Date()
 //	{
 //		_year = 1;
-//		_mouth = 1;
+//		_month = 1;
 //		_day = 1;
 //	}
 //
-//	Date(int year, int mouth, int day)
+//	Date(int year, int month, int day)
 //	{
 //		_year = year;
-//		_mouth = mouth;
+//		_month = month;
 //		_day = day;
 //	}*/
 //
 //	// 全缺省时不能与无参的初始化同时使用，逻辑上会有歧义
-//	Date(int year = 1, int mouth = 1, int day = 1)
+//	Date(int year = 1, int month = 1, int day = 1)
 //	{
 //		_year = year;
-//		_mouth = mouth;
+//		_month = month;
 //		_day = day;
 //	}
 //
 //	void Print()
 //	{
-//		cout << _year << "/" << _mouth << "/" << _day << endl;
-//		cout << _year << "年" << _mouth << "月" << _day << "日" << endl;
+//		cout << _year << "/" << _month << "/" << _day << endl;
+//		cout << _year << "年" << _month << "月" << _day << "日" << endl;
 //	}
 //
 //private:
 //	int _year;
-//	int _mouth;
+//	int _month;
 //	int _day;
 //};
 //
@@ -173,8 +173,8 @@ using namespace std;
 //
 //	void Print()
 //	{
-//		cout << _year << "/" << _mouth << "/" << _day << endl;
-//		cout << _year << "年" << _mouth << "月" << _day << "日" << endl;
+//		cout << _year << "/" << _month << "/" << _day << endl;
+//		cout << _year << "年" << _month << "月" << _day << "日" << endl;
 //	}
 //
 //private:
@@ -182,7 +182,7 @@ using namespace std;
 //	
 //	// 声明位置给的缺省值
 //	int _year = 1;
-//	int _mouth = 1;
+//	int _month = 1;
 //	int _day = 1;
 //};
 //
@@ -209,10 +209,10 @@ using namespace std;
 //class Date
 //{
 //public:
-//	Date(int year = 1, int mouth = 1, int day = 1)
+//	Date(int year = 1, int month = 1, int day = 1)
 //	{
 //		_year = year;
-//		_mouth = mouth;
+//		_month = month;
 //		_day = day;
 //	}
 //
@@ -220,26 +220,26 @@ using namespace std;
 //	/*Date(Date d)
 //	{
 //		_year = d._year;
-//		_mouth = d._mouth;
+//		_month = d._month;
 //		_day = d._day;
 //	}*/
 //
 //	Date(const Date& d)
 //	{
 //		_year = d._year;
-//		_mouth = d._mouth;
+//		_month = d._month;
 //		_day = d._day;
 //	}
 //
 //	void Print()
 //	{
-//		cout << _year << "/" << _mouth << "/" << _day << endl;
-//		cout << _year << "年" << _mouth << "月" << _day << "日" << endl;
+//		cout << _year << "/" << _month << "/" << _day << endl;
+//		cout << _year << "年" << _month << "月" << _day << "日" << endl;
 //	}
 //
 //private:
 //	int _year;
-//	int _mouth;
+//	int _month;
 //	int _day;
 //};
 //
@@ -267,44 +267,44 @@ using namespace std;
 class Date
 {
 public:
-	Date(int year = 1, int mouth = 1, int day = 1)
+	Date(int year = 1, int month = 1, int day = 1)
 	{
 		_year = year;
-		_mouth = mouth;
+		_month = month;
 		_day = day;
 	}
 
 	Date(const Date& d)
 	{
 		_year = d._year;
-		_mouth = d._mouth;
+		_month = d._month;
 		_day = d._day;
 	}
 
-	int GetMouthDay(int year, int mouth)
+	int GetMonthDay(int year, int month)
 	{
-		assert(mouth > 0 && mouth < 13);
+		assert(month > 0 && month < 13);
 
-		int mouthArray[] = { 0,31,28,31,30,31,30,31,31,30,31,30,31 };
-		if (2 == mouth && ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0))
+		int monthArray[] = { 0,31,28,31,30,31,30,31,31,30,31,30,31 };
+		if (2 == month && ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0))
 		{
 			return 29;
 		}
-		return mouthArray[mouth];
+		return monthArray[month];
 	}
 
 	// +=
 	Date& AddEqual(int x)
 	{
 		_day += x;
-		while (_day > GetMouthDay(_year, _mouth))
+		while (_day > GetMonthDay(_year, _month))
 		{
-			_day -= GetMouthDay(_year, _mouth);
-			_mouth++;
-			if (_mouth == 13)
+			_day -= GetMonthDay(_year, _month);
+			_month++;
+			if (_month == 13)
 			{
 				_year++;
-				_mouth = 1;
+				_month = 1;
 			}
 		}
 		return *this;
@@ -315,14 +315,14 @@ public:
 	{
 		Date tmp(*this);
 		tmp._day += x;
-		while (tmp._day > GetMouthDay(tmp._year, tmp._mouth))
+		while (tmp._day > GetMonthDay(tmp._year, tmp._month))
 		{
-			tmp._day -= GetMouthDay(tmp._year, tmp._mouth);
-			tmp._mouth++;
-			if (tmp._mouth == 13)
+			tmp._day -= GetMonthDay(tmp._year, tmp._month);
+			tmp._month++;
+			if (tmp._month == 13)
 			{
 				tmp._year++;
-				tmp._mouth = 1;
+				tmp._month = 1;
 			}
 		}
 		return tmp;
@@ -330,13 +330,13 @@ public:
 
 	void Print()
 	{
-		cout << _year << "/" << _mouth << "/" << _day << endl;
-		cout << _year << "年" << _mouth << "月" << _day << "日" << endl;
+		cout << _year << "/" << _month << "/" << _day << endl;
+		cout << _year << "年" << _month << "月" << _day << "日" << endl;
 	}
 
 private:
 	int _year;
-	int _mouth;
+	int _month;
 	int _day;
 };
 
