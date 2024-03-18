@@ -232,16 +232,49 @@ void TestDate2()
 	d1.Print();
 	d2.Print();
 
-	++d1;
+	/*++d1;
 	d1.Print();
 	d1++;
+	d1.Print();*/
+
+	/*Date d3(2024, 3, 18);
+	d3.Print();
+	d3 -= 100;
+	d3.Print();
+	Date d4 = d3 - (- 100);
+	d4.Print();*/
+
+	--d1;
 	d1.Print();
+	d1--;
+	d1.Print();
+}
+
+void TestDate3()
+{
+	Date d1(2024, 3, 18);
+	Date d2(638, 5, 10);
+	cout << d1 - d2 << endl;
+	cout << d2 - d1 << endl;
+}
+
+void TestDate4()
+{
+	Date d1(2024, 3, 18);
+	/*d1.operator<<(cout);
+	d1 << cout;*/
+	cout << d1;
+	Date d2;
+	cin >> d2;
+	cout << d2;
 }
 
 int main()
 {
 	//TestDate1();
-	TestDate2();
+	//TestDate2();
+	TestDate3();
+	//TestDate4();
 
 	return 0;
 }
