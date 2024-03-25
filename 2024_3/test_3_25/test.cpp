@@ -106,7 +106,7 @@ int main()
         flag = -1;
     if (str[i] == '-' || str[i] == '+')
         ++i;
-    for (int j = i; i < length; ++j)
+    for (int j = i; j < length; ++j)
     {
         if (str[j] < '0' || str[j] > '9')
             break;
