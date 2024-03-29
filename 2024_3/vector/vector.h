@@ -15,6 +15,61 @@ namespace ykh
 			,_finish(nullptr)
 			,_end_of_storage(nullptr)
 		{}
+		// const引用匿名对象会延长生命周期，使用val就是使用匿名对象
+		vector(size_t n, const T& val = T())
+			:_start(nullptr)
+			, _finish(nullptr)
+			, _end_of_storage(nullptr)
+		{
+			reserve(n);
+			for (size_t i = 0; i < n; i++)
+			{
+				push_back(val);
+			}
+		}
+
+		vector(int n, const T& val = T())
+			:_start(nullptr)
+			, _finish(nullptr)
+			, _end_of_storage(nullptr)
+		{
+			reserve(n);
+			for (size_t i = 0; i < n; i++)
+			{
+				push_back(val);
+			}
+		}
+
+		template <class InputIterator>
+		vector(InputIterator first, InputIterator last)
+			:_start(nullptr)
+			, _finish(nullptr)
+			, _end_of_storage(nullptr)
+		{
+			while (first != last)
+			{
+				push_back(*first);
+				++first;
+			}
+		}
+
+		vector(const vector<T>& v)
+			:_start(nullptr)
+			, _finish(nullptr)
+			, _end_of_storage(nullptr)
+		{
+			reserve(v.capacity());
+			for (auto e : v)
+			{
+				push_back(e);
+			}
+		}
+
+		~vector()
+		{
+			delete[] _start;
+			_start = _finish = _end_of_storage = nullptr;
+		}
 
 		// Iterators
 		iterator begin()
@@ -59,7 +114,11 @@ namespace ykh
 			size_t sz = size();
 			if (_start)
 			{
-				memcpy(tmp, _start, sizeof(T) * sz);
+				//memcpy(tmp, _start, sizeof(T) * sz);
+				for (size_t i = 0; i < sz; ++i)
+				{
+					tmp[i] = _start[i];
+				}
 				delete[] _start;
 			}
 			_start = tmp;

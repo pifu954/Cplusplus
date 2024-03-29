@@ -1,4 +1,5 @@
 #include <iostream>
+#include <string>
 using namespace std;
 #include "vector.h"
 
@@ -104,6 +105,49 @@ void testvector3()
 	cout << endl;
 }
 
+void testvector4()
+{
+	ykh::vector<int> v(10, 1);
+	for (auto e : v)
+	{
+		cout << e << " ";
+	}
+	cout << endl;
+
+	string s1 = "hello";
+	ykh::vector<int> v1(s1.begin(), s1.end());
+	for (auto e : v1)
+	{
+		cout << e << " ";
+	}
+	cout << endl;
+
+	int a[] = { 10,20,30,40,50 };
+	ykh::vector<int> v2(a, a + 5);
+	for (auto e : v2)
+	{
+		cout << e << " ";
+	}
+	cout << endl;
+}
+
+void testvector5()
+{
+	ykh::vector<string> v1(5, "1111111111111111111");
+	for (auto e : v1)
+	{
+		cout << e << " ";
+	}
+	cout << endl;
+
+	ykh::vector<string> v2(v1);
+	for (auto e : v1)
+	{
+		cout << e << " ";
+	}
+	cout << endl;
+}
+
 int main()
 {
 	/*ykh::vector<int> v;
@@ -114,7 +158,9 @@ int main()
 	testvector(v);*/
 	//testvector1();
 	//testvector2();
-	testvector3();
+	//testvector3();
+	//testvector4();
+	testvector5();
 
 	return 0;
 }
