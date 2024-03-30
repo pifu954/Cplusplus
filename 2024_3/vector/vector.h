@@ -53,7 +53,7 @@ namespace ykh
 			}
 		}
 
-		vector(const vector<T>& v)
+		/*vector(const vector<T>& v)
 			:_start(nullptr)
 			, _finish(nullptr)
 			, _end_of_storage(nullptr)
@@ -63,12 +63,25 @@ namespace ykh
 			{
 				push_back(e);
 			}
+		}*/
+
+
+		vector(const vector<T>& v)
+		{
+			vector<T> tmp(v.begin(), v.end());
+			swap(tmp);
 		}
 
 		~vector()
 		{
 			delete[] _start;
 			_start = _finish = _end_of_storage = nullptr;
+		}
+
+		vector<T>& operator=(vector<T> v)
+		{
+			swap(v);
+			return *this;
 		}
 
 		// Iterators
@@ -216,6 +229,13 @@ namespace ykh
 			}
 			--_finish;
 			return pos;
+		}
+
+		void swap(vector<T>& v)
+		{
+			std::swap(_start, v._start);
+			std::swap(_finish, v._finish);
+			std::swap(_end_of_storage, v._end_of_storage);
 		}
 
 	private:

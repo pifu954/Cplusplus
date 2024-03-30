@@ -148,6 +148,31 @@ void testvector5()
 	cout << endl;
 }
 
+class Solution {
+public:
+	ykh::vector<ykh::vector<int>> generate(int numRows)
+	{
+		ykh::vector<ykh::vector<int>> v;
+		v.resize(numRows, ykh::vector<int>());
+		for (size_t i = 0; i < v.size(); ++i)
+		{
+			v[i].resize(i + 1, 0);
+			v[i][0] = v[i][v[i].size() - 1] = 1;
+		}
+		for (size_t i = 0; i < v.size(); ++i)
+		{
+			for (size_t j = 0; j < v[i].size(); ++j)
+			{
+				if (v[i][j] == 0)
+				{
+					v[i][j] = v[i - 1][j] + v[i - 1][j - 1];
+				}
+			}
+		}
+		return v;
+	}
+};
+
 int main()
 {
 	/*ykh::vector<int> v;
@@ -160,7 +185,16 @@ int main()
 	//testvector2();
 	//testvector3();
 	//testvector4();
-	testvector5();
+	//testvector5();
+	ykh::vector<ykh::vector<int>> vv = Solution().generate(5);
+	for (size_t i = 0; i < vv.size(); ++i)
+	{
+		for (size_t j = 0; j < vv[i].size(); ++j)
+		{
+			cout << vv[i][j] << " ";
+		}
+		cout << endl;
+	}
 
 	return 0;
 }
