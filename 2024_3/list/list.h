@@ -1,4 +1,5 @@
 #pragma once
+#include <assert.h>
 
 namespace ykh
 {
@@ -40,7 +41,7 @@ namespace ykh
 		self& operator++()
 		{
 			_node = _node->_next;
-			return _node;
+			return *this;
 		}
 
 		self operator++(int)
@@ -54,7 +55,7 @@ namespace ykh
 		self& operator--()
 		{
 			_node = _node->_prev;
-			return _node;
+			return *this;
 		}
 
 		self operator--(int)
@@ -82,46 +83,108 @@ namespace ykh
 		typedef list_node<T> node;
 	public:
 		typedef __list_iterator<T, T&, T*> iterator;
-		typedef __list_iterator<T, T&, T*> const_iterator;
+		typedef __list_iterator<T, const T&, const T*> const_iterator;
 
 		iterator begin()
 		{
-			return iterator(_head);
+			return iterator(_head->_next);
 		}
 
 		const_iterator begin() const
 		{
-			return iterator(_head);
+			return const_iterator(_head->_next);
 		}
 
 		iterator end()
 		{
-			return iterator(_head->_prev);
+			return iterator(_head);
 		}
 
 		const_iterator end() const
 		{
-			return iterator(_head->_prev);
+			return const_iterator(_head);
 		}
 
-		list()
+		void empty_init()
 		{
 			_head = new node;
 			_head->_next = _head;
 			_head->_prev = _head;
 		}
 
-		void push_back(const T& x)
+		list()
 		{
-			insert(--end(), x);
+			empty_init();
 		}
 
-		void push_front()
+		template<class InputIterator>
+		list(InputIterator first, InputIterator last)
+		{
+			empty_init();
+
+			while (first != last)
+			{
+				push_back(*first);
+				++first;
+			}
+		}
+
+		list(const list<T>& lt)
+		{
+			empty_init();
+
+			list<T> tmp(lt.begin(), lt.end());
+			swap(tmp);
+		}
+
+		list<T>& operator=(list<T> tmp)
+		{
+			swap(tmp);
+			return *this;
+		}
+
+		~list()
+		{
+			clear();
+			delete _head;
+			_head = nullptr;
+		}
+
+		void swap(list<T>& tmp)
+		{
+			std::swap(_head, tmp._head);
+		}
+
+		void clear()
+		{
+			iterator it = begin();
+			while (it != end())
+			{
+				it = erase(it);
+			}
+		}
+
+		void push_back(const T& x)
+		{
+			insert(end(), x);
+		}
+
+		void push_front(const T& x)
+		{
+			insert(begin(), x);
+		}
+
+		void pop_back()
+		{
+			erase(--end());
+		}
+
+		void pop_front()
 		{
 			erase(begin());
 		}
 
-		void insert(iterator& pos, const T& x)
+		void insert(iterator pos, const T& x)
 		{
 			node* cur = pos._node;
 			node* prev = cur->_prev;
@@ -134,13 +197,18 @@ namespace ykh
 			cur->_prev = newnode;
 		}
 
-		void erase(iterator& pos)
+		iterator erase(iterator pos)
 		{
-			node* cur = pos._node;
+			assert(pos != _head);
 
-			cur->_prev->_next = cur->_next;
-			cur->_next->_prev = cur->_prev;
-			delete cur;
+			node* next = pos._node->_next;
+			node* prev = pos._node->_prev;
+
+			prev->_next = next;
+			next->_prev = prev;
+			delete pos._node;
+
+			return iterator(next);
 		}
 
 	private:
