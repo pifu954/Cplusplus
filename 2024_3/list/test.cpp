@@ -118,11 +118,30 @@ void testlist3()
 	cout << endl;
 }
 
+void testlist4()
+{
+	ykh::list<int> lt;
+
+	lt.push_back(1);
+	lt.push_back(2);
+	lt.push_back(3);
+	lt.push_back(4);
+
+	ykh::list<int>::reverse_iterator rit = lt.rbegin();
+	while (rit != lt.rend())
+	{
+		cout << *rit << " ";
+		++rit;
+	}
+	cout << endl;
+}
+
 int main()
 {
 	//test_list1();
 	//testlist2();
-	testlist3();
+	//testlist3();
+	testlist4();
 
 	return 0;
 }
