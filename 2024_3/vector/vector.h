@@ -1,5 +1,6 @@
 #pragma once
 #include <assert.h>
+#include "Iterator.h"
 
 namespace ykh
 {
@@ -9,6 +10,9 @@ namespace ykh
 	public:
 		typedef T* iterator;
 		typedef const T* const_iterator;
+
+		typedef ReverseIterator<iterator, T&, T*> reverse_iterator;
+		typedef ReverseIterator<const_iterator, const T&, const T*> const_reverse_iterator;
 
 		vector()
 			:_start(nullptr)
@@ -68,7 +72,7 @@ namespace ykh
 
 		vector(const vector<T>& v)
 		{
-			vector<T> tmp(v.begin(), v.end());
+			vector<T> tmp(v.cbegin(), v.cend());
 			swap(tmp);
 		}
 
@@ -95,14 +99,34 @@ namespace ykh
 			return _finish;
 		}
 
-		const_iterator begin() const
+		reverse_iterator rbegin()
+		{
+			return reverse_iterator(end());
+		}
+
+		reverse_iterator rend()
+		{
+			return reverse_iterator(begin());
+		}
+
+		const_iterator cbegin() const
 		{
 			return _start;
 		}
 
-		const_iterator end() const
+		const_iterator cend() const
 		{
 			return _finish;
+		}
+
+		const_reverse_iterator crbegin() const
+		{
+			return const_reverse_iterator(cend());
+		}
+
+		const_reverse_iterator crend() const
+		{
+			return const_reverse_iterator(cbegin());
 		}
 
 		// Capacity

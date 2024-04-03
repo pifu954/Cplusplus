@@ -1,8 +1,8 @@
 #include <iostream>
 #include <string>
-using namespace std;
+#include <vector>
 #include "vector.h"
-
+using namespace std;
 
 void testvector(const ykh::vector<int> v)
 {
@@ -12,8 +12,8 @@ void testvector(const ykh::vector<int> v)
 	}
 	cout << endl;
 
-	ykh::vector<int>::const_iterator it = v.begin();
-	while (it != v.end())
+	ykh::vector<int>::const_iterator it = v.cbegin();
+	while (it != v.cend())
 	{
 		cout << *it << " ";
 		++it;
@@ -173,6 +173,36 @@ public:
 	}
 };
 
+void print_testvecttor6(const ykh::vector<int> v)
+{
+	ykh::vector<int>::const_reverse_iterator crit = v.crbegin();
+	while (crit != v.crend())
+	{
+		cout << *crit << " ";
+		++crit;
+	}
+	cout << endl;
+}
+
+void testvector6()
+{
+	ykh::vector<int> v;
+	v.push_back(1);
+	v.push_back(2);
+	v.push_back(3);
+	v.push_back(4);
+
+	/*ykh::vector<int>::reverse_iterator rit = v.rbegin();
+	while (rit != v.rend())
+	{
+		cout << *rit << " ";
+		++rit;
+	}
+	cout << endl;*/
+
+	print_testvecttor6(v);
+}
+
 int main()
 {
 	/*ykh::vector<int> v;
@@ -186,7 +216,7 @@ int main()
 	//testvector3();
 	//testvector4();
 	//testvector5();
-	ykh::vector<ykh::vector<int>> vv = Solution().generate(5);
+	/*ykh::vector<ykh::vector<int>> vv = Solution().generate(5);
 	for (size_t i = 0; i < vv.size(); ++i)
 	{
 		for (size_t j = 0; j < vv[i].size(); ++j)
@@ -194,7 +224,9 @@ int main()
 			cout << vv[i][j] << " ";
 		}
 		cout << endl;
-	}
+	}*/
+
+	testvector6();
 
 	return 0;
 }
