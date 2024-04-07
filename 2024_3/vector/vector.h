@@ -72,7 +72,7 @@ namespace ykh
 
 		vector(const vector<T>& v)
 		{
-			vector<T> tmp(v.cbegin(), v.cend());
+			vector<T> tmp(v.begin(), v.end());
 			swap(tmp);
 		}
 
@@ -109,24 +109,24 @@ namespace ykh
 			return reverse_iterator(begin());
 		}
 
-		const_iterator cbegin() const
+		const_iterator begin() const
 		{
 			return _start;
 		}
 
-		const_iterator cend() const
+		const_iterator end() const
 		{
 			return _finish;
 		}
 
-		const_reverse_iterator crbegin() const
+		const_reverse_iterator rbegin() const
 		{
-			return const_reverse_iterator(cend());
+			return const_reverse_iterator(end());
 		}
 
-		const_reverse_iterator crend() const
+		const_reverse_iterator rend() const
 		{
-			return const_reverse_iterator(cbegin());
+			return const_reverse_iterator(begin());
 		}
 
 		// Capacity

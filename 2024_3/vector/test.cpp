@@ -12,8 +12,8 @@ void testvector(const ykh::vector<int> v)
 	}
 	cout << endl;
 
-	ykh::vector<int>::const_iterator it = v.cbegin();
-	while (it != v.cend())
+	ykh::vector<int>::const_reverse_iterator it = v.rbegin();
+	while (it != v.rend())
 	{
 		cout << *it << " ";
 		++it;
@@ -175,8 +175,8 @@ public:
 
 void print_testvecttor6(const ykh::vector<int> v)
 {
-	ykh::vector<int>::const_reverse_iterator crit = v.crbegin();
-	while (crit != v.crend())
+	ykh::vector<int>::const_reverse_iterator crit = v.rbegin();
+	while (crit != v.rend())
 	{
 		cout << *crit << " ";
 		++crit;
