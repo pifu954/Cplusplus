@@ -160,49 +160,90 @@ using namespace std;
 //}
 
 
-// 155. 最小栈
-class MinStack {
+// 1、什么是多态？ 
+//	静态多态(编译时，一般指函数重载)和动态多态(运行时在虚表中找)
+// 3、多态的实现原理？ 
+//	静态多态是由函数名修饰规则实现
+// 4、inline函数可以是虚函数吗？
+//	可以，inline只是给编译器的一个建议，编译器会忽略inline属性，因为虚函数要存放到虚表中
+// 5、静态成员可以是虚函数吗？
+//	不行，虚函数本质上是为了实现多态而出现的，静态成员函数可以通过类型来调用，而不用经过虚表
+// 6、构造函数可以是虚函数吗？
+//	不可以，派生类的构造函数必须显式调用父类构造函数，类似的还有拷贝构造函数、赋值重载
+//	虚函数需要通过虚表实现，虚表指针初始化需要通过拷贝构造初始化列表，拷贝构造是虚函数的话，二者会形成一个"鸡生蛋，蛋生鸡"的问题
+// 7、析构函数可以是虚函数吗？
+//	可以，建议把基类的析构函数定义成析构函数
+// 8、对象访问普通函数快还是虚函数更快？
+//	如果是普通对象，是一样快的。如果是指针对象或是引用对象，则调用普通的函数更快，因为只要满足多态的条件，运行时调用虚函数要到虚表中区查找
+// 
+class A
+{
 public:
-    MinStack() {
+	inline virtual void func1()
+	{
+		cout << "func1()" << endl;
+	}
 
-    }
-
-    void push(int val) {
-        st.push(val);
-        if (v.empty())
-            v.push_back(val);
-        else if (!v.empty() && v.back() >= val)
-            v.push_back(val);
-    }
-
-    void pop() {
-        if (st.top() == v.back())
-        {
-            v.pop_back();
-        }
-        st.pop();
-    }
-
-    int top() {
-        return st.top();
-    }
-
-    int getMin() {
-        return v.back();
-    }
-
-    stack<int> st;
-    vector<int> v;
+	// 报错
+	/*virtual static void func2()
+	{
+		cout << "func2()" << endl;
+	}*/
 };
 
 int main()
 {
-    MinStack* minStack = new MinStack();
-    minStack->push(-2);
-    minStack->push(0);
-    minStack->push(-3);
-    cout << minStack->getMin() << endl;
-    minStack->pop();
-    minStack->top();
-    cout << minStack->getMin() << endl;;
+	A aa;
+	aa.func1();
+
+	return 0;
 }
+
+
+////////////////////////////////////////////////////////////////////////////////
+// 155. 最小栈
+//class MinStack {
+//public:
+//    MinStack() {
+//
+//    }
+//
+//    void push(int val) {
+//        st.push(val);
+//        if (v.empty())
+//            v.push_back(val);
+//        else if (!v.empty() && v.back() >= val)
+//            v.push_back(val);
+//    }
+//
+//    void pop() {
+//        if (st.top() == v.back())
+//        {
+//            v.pop_back();
+//        }
+//        st.pop();
+//    }
+//
+//    int top() {
+//        return st.top();
+//    }
+//
+//    int getMin() {
+//        return v.back();
+//    }
+//
+//    stack<int> st;
+//    vector<int> v;
+//};
+//
+//int main()
+//{
+//    MinStack* minStack = new MinStack();
+//    minStack->push(-2);
+//    minStack->push(0);
+//    minStack->push(-3);
+//    cout << minStack->getMin() << endl;
+//    minStack->pop();
+//    minStack->top();
+//    cout << minStack->getMin() << endl;;
+//}
