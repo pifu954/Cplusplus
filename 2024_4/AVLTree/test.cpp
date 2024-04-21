@@ -34,10 +34,12 @@ int main()
 	for (auto e : v)
 	{
 		t.insert(make_pair(e, e));
-		cout << "Insert: " << e << "->" << t.IsBlance() << endl;
+		//cout << "Insert: " << e << "->" << t.IsBalance() << endl;
 	}
 
-	cout << t.IsBlance() << endl;
+	cout << t.IsBalance() << endl;
+	cout << t.Height() << endl;
+	cout << t.Size() << endl;
 
 	return 0;
 }

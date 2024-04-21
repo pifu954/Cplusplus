@@ -4,9 +4,9 @@
 template<class K, class V>
 struct AVLTreeNode
 {
-	AVLTreeNode* _left;
-	AVLTreeNode* _right;
-	AVLTreeNode* _parent;
+	AVLTreeNode<K, V>* _left;
+	AVLTreeNode<K, V>* _right;
+	AVLTreeNode<K, V>* _parent;
 	pair<K, V> _kv;
 
 	int _bf; // Æ½ºâÒò×Ó balance factor
@@ -256,9 +256,19 @@ public:
 		cout << endl;
 	}
 
-	bool IsBlance()
+	bool IsBalance()
 	{
-		return _IsBlance(_root);
+		return _IsBalance(_root);
+	}
+
+	int Height()
+	{
+		return _Height(_root);
+	}
+
+	size_t Size()
+	{
+		return _Size(_root);
 	}
 
 protected:
@@ -274,7 +284,7 @@ protected:
 		_InOrder(root->_right);
 	}
 
-	bool _IsBlance(Node* root)
+	bool _IsBalance(Node* root)
 	{
 		if (root == nullptr)
 		{
@@ -290,8 +300,8 @@ protected:
 		}
 
 		return abs(leftHeight - rightHeight) < 2
-			&& _IsBlance(root->_left)
-			&& _IsBlance(root->_right);
+			&& _IsBalance(root->_left)
+			&& _IsBalance(root->_right);
 	}
 
 	int _Height(Node* root)
@@ -305,6 +315,16 @@ protected:
 		int rightHeight = _Height(root->_right);
 
 		return leftHeight > rightHeight ? leftHeight + 1 : rightHeight + 1;
+	}
+
+	size_t _Size(Node* root)
+	{
+		if (root == nullptr)
+		{
+			return 0;
+		}
+
+		return _Size(root->_left) + _Size(root->_right) + 1;
 	}
 
 private:
