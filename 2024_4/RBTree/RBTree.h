@@ -14,61 +14,145 @@ enum Color
 	BLACK
 };
 
-template<class K, class V>
+template<class T>
 struct RBTreeNode
 {
-	RBTreeNode* _left;
-	RBTreeNode* _right;
-	RBTreeNode* _parent;
-	pair<K, V> _kv;
+	RBTreeNode<T>* _left;
+	RBTreeNode<T>* _right;
+	RBTreeNode<T>* _parent;
+	//pair<K, V> _kv;
+	T _data;
 
 	Color _col;
 
-	RBTreeNode(const pair<K, V>& kv)
+	RBTreeNode(const T& data)
 		:_left(nullptr)
 		, _right(nullptr)
 		, _parent(nullptr)
-		, _kv(kv)
+		, _data(data)
 		, _col(RED)
 	{}
 };
 
-template<class K, class V>
+template<class T>
+struct __TreeIterator
+{
+	typedef RBTreeNode<T> Node;
+	typedef __TreeIterator self;
+	Node* _node;
+
+	__TreeIterator(Node* node)
+		:_node(node)
+	{}
+
+	T& operator*()
+	{
+		return _node->_data;
+	}
+
+	T* operator->()
+	{
+		return &_node->_data;
+	}
+
+	sel& operator--()
+	{
+
+	}
+
+	self& operator++()
+	{
+		// 右不为空，找右子树的最左节点
+		if (_node->_right)
+		{
+			Node* cur = _node->_right;
+			while (cur->_left)
+			{
+				cur = cur->_left;
+			}
+
+			_node = cur;
+		}
+		// 右为空，找孩子是父亲左的那个祖先
+		else
+		{
+			Node* cur = _node;
+			Node* parent = cur->_parent;
+			while (parent && cur == parent->_right)
+			{
+				cur = parent;
+				parent = cur->_parent;
+			}
+
+			_node = parent;
+		}
+
+		return *this;
+	}
+
+	bool operator!=(const self& s)
+	{
+		return _node != s._node;
+	}
+};
+
+// set->RBTree<K, K, SetKeyOfT> _t
+// map->RBTree<K, pair<K, T>, MapKeyOfT> _t;
+template<class K, class T, class KeyOfT>
 class RBTree
 {
-	typedef RBTreeNode<K, V> Node;
+	typedef RBTreeNode<T> Node;
 public:
-	bool Insert(const pair<K, V>& kv)
+	typedef __TreeIterator<T> iterator;
+	iterator begin()
+	{
+		Node* cur = _root;
+		while (cur && cur->_left)
+		{
+			cur = cur->_left;
+		}
+
+		return iterator(cur);
+	}
+
+	iterator end()
+	{
+		return iterator(nullptr);
+	}
+
+	pair<iterator, bool> Insert(const T& data)
 	{
 		if (_root == nullptr)
 		{
-			_root = new Node(kv);
+			_root = new Node(data);
 			_root->_col = BLACK;
-			return true;
+			return make_pair(iterator(_root), true);
 		}
 
 		Node* cur = _root;
 		Node* parent = nullptr;
+		KeyOfT kot;
 		while (cur)
 		{
-			if (cur->_kv.first < kv.first)
+			if (kot(cur->_data) < kot(data))
 			{
 				parent = cur;
 				cur = cur->_right;
 			}
-			else if (cur->_kv.first > kv.first)
+			else if (kot(cur->_data) > kot(data))
 			{
 				parent = cur;
 				cur = cur->_left;
 			}
 			else
 			{
-				return false;
+				return make_pair(iterator(cur), false);
 			}
 		}
 
-		cur = new Node(kv);
-		if (parent->_kv.first < kv.first)
+		cur = new Node(data);
+		Node* retnode = cur;
+		if (kot(parent->_data) < kot(data))
 		{
 			parent->_right = cur;
 			cur->_parent = parent;
@@ -174,7 +258,7 @@ public:
 
 		_root->_col = BLACK;
 
-		return true;
+		return make_pair(iterator(retnode), true);
 	}
 
 	// 左单旋
@@ -271,6 +355,16 @@ public:
 		return _Check(_root, blacknum, refVal);
 	}
 
+	int Height()
+	{
+		return _Height(_root);
+	}
+
+	size_t Size()
+	{
+		return _Size(_root);
+	}
+
 protected:
 	void _InOrder(Node* root)
 	{
@@ -310,6 +404,29 @@ protected:
 
 		return _Check(root->_left, blacknum, refVal)
 			&& _Check(root->_right, blacknum, refVal);
+	}
+
+	int _Height(Node* root)
+	{
+		if (root == nullptr)
+		{
+			return 0;
+		}
+
+		int leftHeight = _Height(root->_left);
+		int rightHeight = _Height(root->_right);
+
+		return leftHeight > rightHeight ? leftHeight + 1 : rightHeight + 1;
+	}
+
+	size_t _Size(Node* root)
+	{
+		if (root == nullptr)
+		{
+			return 0;
+		}
+
+		return _Size(root->_left) + _Size(root->_right) + 1;
 	}
 
 private:
