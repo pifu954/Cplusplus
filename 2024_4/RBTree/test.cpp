@@ -64,6 +64,7 @@ void test_set()
 	ykh::set<int>::iterator it = t.begin();
 	while (it != t.end())
 	{
+		//*it += 1;
 		cout << *it << " ";
 		++it;
 	}
@@ -86,6 +87,8 @@ void test_map1()
 	ykh::map<string, string>::iterator it = dict.begin();
 	while (it != dict.end())
 	{
+		//it->first += "x";
+		it->second += "y";
 		cout << it->first << ":" << it->second << endl;
 		++it;
 	}
@@ -99,7 +102,6 @@ void test_map2()
 	ykh::map<string, int> countMap;
 	for (auto& i : str)
 	{
-
 		countMap[i]++;
 	}
 
@@ -109,13 +111,32 @@ void test_map2()
 	}
 }
 
+void test()
+{
+	ykh::set<int> s;
+	s.insert(1);
+	s.insert(6);
+	s.insert(4);
+	s.insert(2);
+
+	auto it = s.begin();
+	for (size_t i = 0; i < 2; ++i)
+	{
+		++it;
+	}
+	cout << *it << endl;
+
+	--it;
+	cout << *it << endl;
+}
+
 int main()
 {
 	//test_set();
-	test_map2();
+	test_map1();
+	//test();
 
 	return 0;
 }
-
 
 

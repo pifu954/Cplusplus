@@ -34,7 +34,7 @@ struct RBTreeNode
 	{}
 };
 
-template<class T>
+template<class T, class Ref, class Ptr>
 struct __TreeIterator
 {
 	typedef RBTreeNode<T> Node;
@@ -45,19 +45,44 @@ struct __TreeIterator
 		:_node(node)
 	{}
 
-	T& operator*()
+	Ref operator*()
 	{
 		return _node->_data;
 	}
 
-	T* operator->()
+	Ptr operator->()
 	{
 		return &_node->_data;
 	}
 
-	sel& operator--()
+	self& operator--()
 	{
+		// 左不为空，找左子树的最右节点
+		if (_node->_left)
+		{
+			Node* cur = _node->_left;
+			while (cur->_right)
+			{
+				cur = cur->_right;
+			}
 
+			_node = cur;
+		}
+		// 左为空，找孩子是父亲右的那个祖先
+		else
+		{
+			Node* cur = _node;
+			Node* parent = cur->_parent;
+			while (parent && cur == parent->_right)
+			{
+				cur = parent;
+				parent = cur->_parent;
+			}
+
+			_node = parent;
+		}
+
+		return *this;
 	}
 
 	self& operator++()
@@ -103,7 +128,8 @@ class RBTree
 {
 	typedef RBTreeNode<T> Node;
 public:
-	typedef __TreeIterator<T> iterator;
+	typedef __TreeIterator<T, T&, T*> iterator;
+	typedef __TreeIterator<T, const T&, const T*> const_iterator;
 	iterator begin()
 	{
 		Node* cur = _root;
@@ -120,13 +146,29 @@ public:
 		return iterator(nullptr);
 	}
 
-	pair<iterator, bool> Insert(const T& data)
+	const_iterator begin() const
+	{
+		Node* cur = _root;
+		while (cur && cur->_left)
+		{
+			cur = cur->_left;
+		}
+
+		return const_iterator(cur);
+	}
+
+	const_iterator end() const
+	{
+		return const_iterator(nullptr);
+	}
+
+	pair<Node*, bool> Insert(const T& data)
 	{
 		if (_root == nullptr)
 		{
 			_root = new Node(data);
 			_root->_col = BLACK;
-			return make_pair(iterator(_root), true);
+			return make_pair(_root, true);
 		}
 
 		Node* cur = _root;
@@ -146,7 +188,7 @@ public:
 			}
 			else
 			{
-				return make_pair(iterator(cur), false);
+				return make_pair(cur, false);
 			}
 		}
 
@@ -258,7 +300,7 @@ public:
 
 		_root->_col = BLACK;
 
-		return make_pair(iterator(retnode), true);
+		return make_pair(retnode, true);
 	}
 
 	// 左单旋
