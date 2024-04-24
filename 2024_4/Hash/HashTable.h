@@ -1,6 +1,32 @@
 #pragma once
 #include <vector>
 
+template<class K>
+struct HashFunc
+{
+	size_t operator()(const K& key)
+	{
+		return (size_t)key;
+	}
+};
+// 模板特化
+template<>
+struct HashFunc<string>
+{
+	size_t operator()(const string& key)
+	{
+		// BKDR
+		size_t hash = 0;
+		for (auto e : key)
+		{
+			hash *= 31;
+			hash += e;
+		}
+
+		return hash;
+	}
+};
+
 namespace ykh
 {
 	enum Status
@@ -17,33 +43,7 @@ namespace ykh
 		Status _s; // 状态
 	};
 
-	template<class K>
-	struct HashFunc
-	{
-		size_t operator()(const K& key)
-		{
-			return (size_t)key;
-		}
-	};
-	// 模板特化
-	template<>
-	struct HashFunc<string>
-	{
-		size_t operator()(const string& key)
-		{
-			// BKDR
-			size_t hash = 0;
-			for (auto e : key)
-			{
-				hash *= 31;
-				hash += e;
-			}
-
-			return hash;
-		}
-	};
-
-	template<class K, class V, class Hash = HashFunc<K>>
+	template<class K, class V, class Hash>
 	class HashTable
 	{
 		typedef HashData<K, V> Node;
@@ -152,52 +152,232 @@ namespace ykh
 
 namespace Hash_bucket
 {
-	template<class K, class V>
+	template<class T>
 	struct HashNode
 	{
-		pair<K, V> _kv;
-		HashNode* _next;
+		// pair<K, V> _kv;
+		T _data;
+		HashNode<T>* _next;
 
-		HashNode(const pair<K, V>& kv)
-			:_kv(kv)
+		HashNode(const T& data)
+			:_data(data)
 			,_next(nullptr)
 		{}
 	};
 
-	template<class K, class V>
+	// 前置声明
+	template<class K, class T, class KeyOfT, class Hash>
+	class HashTable;
+
+	template<class K, class T, class Ref, class Ptr, class KeyOfT, class Hash>
+	struct __HTIterator
+	{
+		typedef HashNode<T> Node;
+		typedef __HTIterator<K, T, Ref, Ptr, KeyOfT, Hash> Self;
+		const HashTable<K, T, KeyOfT, Hash>* _pht;
+		size_t _hashi;
+		Node* _node;
+
+		__HTIterator(Node* node, HashTable<K, T, KeyOfT, Hash>* pht, size_t hashi)
+			:_node(node)
+			, _pht(pht)
+			, _hashi(hashi)
+		{}
+
+		__HTIterator(Node* node, const HashTable<K, T, KeyOfT, Hash>* pht, size_t hashi)
+			:_node(node)
+			, _pht(pht)
+			, _hashi(hashi)
+		{}
+
+		Self& operator++()
+		{
+			// 当前桶不为空
+			if (_node->_next)
+			{
+				_node = _node->_next;
+			}
+			else
+			{
+				++_hashi;
+				while (_hashi < _pht->_tables.size())
+				{
+					if (_pht->_tables[_hashi])
+					{
+						_node = _pht->_tables[_hashi];
+						break;
+					}
+					++_hashi;
+				}
+
+				if (_hashi == _pht->_tables.size())
+				{
+					_node = nullptr;
+				}
+			}
+
+			return *this;
+		}
+
+		Ref operator*()
+		{
+			return _node->_data;
+		}
+
+		Ptr operator->()
+		{
+			return &_node->_data;
+		}
+
+		bool operator!=(const Self& s)
+		{
+			return _node != s._node;
+		}
+	};
+
+	template<class K, class T, class KeyOfT,class Hash>
 	class HashTable
 	{
-		typedef HashNode<K, V> Node;
+		template<class K, class T, class Ref, class Ptr, class KeyOfT, class Hash>
+		friend struct __HTIterator;
+
+		typedef HashNode<T> Node;
 	public:
-		bool Insert(const pair<K, V>& kv)
+		typedef __HTIterator<K, T, T&, T*, KeyOfT, Hash> iterator;
+		typedef __HTIterator<K, T, const T&, const T*, KeyOfT, Hash> const_iterator;
+
+		iterator begin()
 		{
-			if (find(kv.first))
-				return false;
+			for (size_t i = 0; i < _tables.size(); ++i)
+			{
+				if (_tables[i])
+				{
+					return iterator(_tables[i], this, i);
+				}
+			}
+
+			return end();
+		}
+
+		iterator end()
+		{
+			return iterator(nullptr, this, -1);
+		}
+
+		const_iterator begin() const
+		{
+			for (size_t i = 0; i < _tables.size(); ++i)
+			{
+				if (_tables[i])
+				{
+					return const_iterator(_tables[i], this, i);
+				}
+			}
+
+			return end();
+		}
+
+		const_iterator end() const
+		{
+			return const_iterator(nullptr, this, -1);
+		}
+
+		HashTable()
+		{
+			_tables.resize(10);
+		}
+
+		pair<iterator, bool> Insert(const T& data)
+		{
+			iterator ret = Find(_kot(data));
+			if (ret != end())
+			{
+				return make_pair(ret, false);
+			}
 
 			// 负载因子达到1时扩容
 			if (_n == _tables.size())
 			{
+				vector<Node*> newHT;
+				newHT.resize(_tables.size() * 2);
 
+				for (size_t i = 0; i < _tables.size(); ++i)
+				{
+					Node* cur = _tables[i];
+					while (cur)
+					{
+						size_t hashi = _hf(_kot(cur->_data)) % newHT.size();
+						cur->_next = newHT[hashi];
+						newHT[hashi] = cur;
+
+						cur = cur->_next;
+					}
+					_tables[i] = nullptr;
+				}
+				_tables.swap(newHT);
 			}
 
-			size_t hashi = kv.first % _tables.size();
-			Node* newnode = new Node(kv);
+			size_t hashi = _hf(_kot(data)) % _tables.size();
+			Node* newnode = new Node(data);
 
 			// 头插
 			newnode->_next = _tables[hashi];
 			_tables[hashi] = newnode;
 			++_n;
 
-			return true;
+			return make_pair(iterator(newnode, this, hashi), true);
 		}
 
-		Node* Find(const K& key)
+		iterator Find(const K& key)
 		{
-			return nullptr;
+			size_t hashi = _hf(key) % _tables.size();
+			Node* cur = _tables[hashi];
+			while (cur)
+			{
+				if (_hf(_kot(cur->_data)) == _hf(key))
+				{
+					return iterator(cur, this, hashi);
+				}
+
+				cur = cur->_next;
+			}
+
+			return end();
+		}
+
+		bool Erase(const K& key)
+		{
+			size_t hashi = _hf(key) % _tables.size();
+			Node* prev = nullptr;
+			Node* cur = _tables[hashi];
+			while (cur)
+			{
+				if (_hf(_kot(cur->_data)) == _hf(key))
+				{
+					if (prev == nullptr)
+					{
+						_tables[hashi] = cur->_next;
+					}
+					else
+					{
+						prev->_next = cur->_next;
+					}
+					
+					delete cur;
+					return true;
+				}
+
+				prev = cur;
+				cur = cur->_next;
+			}
+
+			return false;
 		}
 
 	private:
 		vector<Node*> _tables;
 		size_t _n = 0;
+		Hash _hf;
+		KeyOfT _kot;
 	};
 }

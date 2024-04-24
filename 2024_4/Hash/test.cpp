@@ -5,7 +5,8 @@
 #include <vector>
 using namespace std;
 
-#include "HashTable.h"
+#include "MyUnorderedSet.h"
+#include "MyUnorderedMap.h"
 
 
 void test_unset()
@@ -122,43 +123,104 @@ void test_unmap()
 
 void test_ht1()
 {
-	ykh::HashTable<int, int> ht;
+	ykh::unordered_set<int> s;
 	int a[] = { 4,14,24,34,5,7,1 };
 	for (auto e : a)
 	{
-		ht.Insert(make_pair(e, e));
+		s.insert(e);
 	}
 
-	ht.Insert(make_pair(3, 3));
-	ht.Erase(3);
-	ht.Print();
-
-	ht.Insert(make_pair(3, 3));
-	ht.Print();
+	s.insert(3);
 }
 
 void test_ht2()
 {
 	string str[] = { "Î÷¹Ï", "Æ»¹û", "Î÷¹Ï", "Ïã½¶", "ºúÌÒ", "Ïã½¶", "Æ»¹û",
 		"Æ»¹û","ºúÌÒ", "Î÷¹Ï","Î÷¹Ï","Æ»¹û" };
-	ykh::HashTable<string, int> ht;
+	ykh::unordered_map<string, int> ht;
 	for (auto& i : str)
 	{
-		ykh::HashData<string, int>* con = ht.Find(i);
-		if (con)
-		{
-			con->_kv.second++;
-		}
-		else
-		{
-			ht.Insert(make_pair(i, 1));
-		}
+		ht[i]++;
 	}
-	ht.Print();
+	for (auto i : ht)
+	{
+		cout << i.first << ":" << i.second << endl;
+	}
+	cout << endl;
+}
+
+//int main()
+//{	
+//	test_ht2();
+//
+//	return 0;
+//}
+
+//void test_hb()
+//{
+//	Hash_bucket::HashTable<int, int> ht;
+//	int a[] = { 4,2,6,14,25,24,3,9,8,34,7 };
+//	for (auto e : a)
+//	{
+//		ht.Insert(make_pair(e, e));
+//	}
+//
+//	ht.Erase(3);
+//}
+
+void Myset1()
+{
+	ykh::unordered_set<int> s;
+	s.insert(1);
+	s.insert(2);
+	s.insert(6);
+	s.insert(5);
+	s.insert(3);
+	s.insert(13);
+
+	ykh::unordered_set<int>::iterator it = s.begin();
+	while (it != s.end())
+	{
+		//*it += 1;
+		cout << *it << " ";
+		++it;
+	}
+	cout << endl;
+
+	for (auto e : s)
+	{
+		cout << e << " ";
+	}
+	cout << endl;
+}
+
+void MyMap1()
+{
+	ykh::unordered_map<string, string> dict;
+	dict.insert(make_pair("sort", "ÅÅĞò"));
+	dict.insert(make_pair("insert", "²åÈë"));
+	dict.insert(make_pair("right", "ÕıÈ·"));
+
+	ykh::unordered_map<string, string>::iterator it = dict.begin();
+	while (it != dict.end())
+	{
+		cout << it->first << ":" << it->second << endl;
+		++it;
+	}
+	cout << endl;
+
+	for (auto& kv : dict)
+	{
+		cout << kv.first << ":" << kv.second <<endl;
+	}
+	cout << endl;
 }
 
 int main()
-{	
+{
+	//test_ht2();
+	Myset1();
+	MyMap1();
 	test_ht2();
 
 	return 0;
