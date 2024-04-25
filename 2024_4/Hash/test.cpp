@@ -7,6 +7,7 @@ using namespace std;
 
 #include "MyUnorderedSet.h"
 #include "MyUnorderedMap.h"
+#include "bitset.h"
 
 
 void test_unset()
@@ -216,12 +217,51 @@ void MyMap1()
 	cout << endl;
 }
 
+//int main()
+//{
+//	//test_ht2();
+//	Myset1();
+//	MyMap1();
+//	test_ht2();
+//
+//	return 0;
+//}
+
+//int main()
+//{
+//	ykh::bitset<100> bs;
+//	bs.set(10);
+//	bs.set(11);
+//
+//	cout << bs.test(9) << endl;
+//	cout << bs.test(10) << endl;
+//	cout << bs.test(11) << endl;
+//	cout << bs.test(12) << endl;
+//	cout << bs.test(13) << endl;
+//	cout << endl;
+//
+//	bs.reset(11);
+//
+//	cout << bs.test(9) << endl;
+//	cout << bs.test(10) << endl;
+//	cout << bs.test(11) << endl;
+//	cout << bs.test(12) << endl;
+//	cout << bs.test(13) << endl;
+//	cout << endl;
+//
+//	return 0;
+//}
+
 int main()
 {
-	//test_ht2();
-	Myset1();
-	MyMap1();
-	test_ht2();
+	int a[] = { 1,5,6,1,8,9,2,4,6,2,5,7,9 };
+	ykh::twobitset<100> bs;
+	for (auto e : a)
+	{
+		bs.set(e);
+	}
 
+	bs.OncePrint();
+	
 	return 0;
 }
