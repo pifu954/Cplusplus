@@ -8,6 +8,7 @@ using namespace std;
 #include "MyUnorderedSet.h"
 #include "MyUnorderedMap.h"
 #include "bitset.h"
+#include "BloomFilter.h"
 
 
 void test_unset()
@@ -252,16 +253,41 @@ void MyMap1()
 //	return 0;
 //}
 
+//int main()
+//{
+//	int a[] = { 1,5,6,1,8,9,2,4,6,2,5,7,9 };
+//	ykh::twobitset<100> bs;
+//	for (auto e : a)
+//	{
+//		bs.set(e);
+//	}
+//
+//	bs.OncePrint();
+//	
+//	return 0;
+//}
+
+void TestBF()
+{
+	BloomFilter<100> bf;
+	bf.Set("西游记");
+	bf.Set("红楼梦");
+	bf.Set("水浒传");
+	bf.Set("三国演义");
+
+	cout << bf.Test("西游记") << endl;
+	cout << bf.Test("红楼梦") << endl;
+	cout << bf.Test("水浒传") << endl;
+	cout << bf.Test("三国演义") << endl;
+	cout << bf.Test("西游记1") << endl;
+	cout << bf.Test("三国演义2") << endl;
+	cout << bf.Test("史记") << endl;
+	cout << bf.Test("资治通鉴") << endl;
+}
+
 int main()
 {
-	int a[] = { 1,5,6,1,8,9,2,4,6,2,5,7,9 };
-	ykh::twobitset<100> bs;
-	for (auto e : a)
-	{
-		bs.set(e);
-	}
+	TestBF();
 
-	bs.OncePrint();
-	
 	return 0;
 }

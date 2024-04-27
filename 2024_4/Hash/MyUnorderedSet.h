@@ -4,33 +4,6 @@
 
 namespace ykh
 {
-	template<class K>
-	struct HashFunc
-	{
-		size_t operator()(const K& key)
-		{
-			return (size_t)key;
-		}
-	};
-	// Ä£°åÌØ»¯
-	template<>
-	struct HashFunc<string>
-	{
-		size_t operator()(const string& key)
-		{
-			// BKDR
-			size_t hash = 0;
-			for (auto e : key)
-			{
-				hash *= 31;
-				hash += e;
-			}
-
-			return hash;
-		}
-	};
-
-
 	template<class K, class Hash = HashFunc<K>>
 	class unordered_set
 	{
