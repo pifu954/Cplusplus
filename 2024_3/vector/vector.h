@@ -57,6 +57,15 @@ namespace ykh
 			}
 		}
 
+		vector(std::initializer_list<T> il)
+		{
+			reserve(il.size());
+			for (auto e : il)
+			{
+				push_back(e);
+			}
+		}
+
 		/*vector(const vector<T>& v)
 			:_start(nullptr)
 			, _finish(nullptr)

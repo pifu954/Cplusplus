@@ -203,30 +203,42 @@ void testvector6()
 	print_testvecttor6(v);
 }
 
+//int main()
+//{
+//	/*ykh::vector<int> v;
+//	v.push_back(1);
+//	v.push_back(2);
+//	v.push_back(3);
+//	v.push_back(4);
+//	testvector(v);*/
+//	//testvector1();
+//	//testvector2();
+//	//testvector3();
+//	//testvector4();
+//	//testvector5();
+//	/*ykh::vector<ykh::vector<int>> vv = Solution().generate(5);
+//	for (size_t i = 0; i < vv.size(); ++i)
+//	{
+//		for (size_t j = 0; j < vv[i].size(); ++j)
+//		{
+//			cout << vv[i][j] << " ";
+//		}
+//		cout << endl;
+//	}*/
+//
+//	testvector6();
+//
+//	return 0;
+//}
+
 int main()
 {
-	/*ykh::vector<int> v;
-	v.push_back(1);
-	v.push_back(2);
-	v.push_back(3);
-	v.push_back(4);
-	testvector(v);*/
-	//testvector1();
-	//testvector2();
-	//testvector3();
-	//testvector4();
-	//testvector5();
-	/*ykh::vector<ykh::vector<int>> vv = Solution().generate(5);
-	for (size_t i = 0; i < vv.size(); ++i)
+	ykh::vector<int> v{ 1,2,3,4,5 };
+	for (auto e : v)
 	{
-		for (size_t j = 0; j < vv[i].size(); ++j)
-		{
-			cout << vv[i][j] << " ";
-		}
-		cout << endl;
-	}*/
-
-	testvector6();
+		cout << e << " ";
+	}
+	cout << endl;
 
 	return 0;
 }
