@@ -7,6 +7,8 @@
 #include <assert.h>
 using namespace std;
 
+#include "list.h"
+
 
 struct Point
 {
@@ -252,8 +254,12 @@ namespace ykh
 		{
 			cout << "string(const string& s) -- 深拷贝" << endl;
 
-			string tmp(s._str);
-			swap(tmp);
+			/*string tmp(s._str);
+			swap(tmp);*/
+			_str = new char[s._capacity + 1];
+			strcpy(_str, s._str);
+			_size = s._size;
+			_capacity = s._capacity;
 		}
 
 		// 移动构造
@@ -364,11 +370,186 @@ namespace ykh
 	}
 }
 
+//int main()
+//{
+//	//ykh::string s = ykh::to_string(12345);
+//
+//	//s = ykh::to_string(12345);
+//
+//	ykh::list<ykh::string> lt;
+//	ykh::string s1("hello world");
+//	lt.push_back(s1);
+//
+//	lt.push_back("11111");
+//
+//	lt.push_back(ykh::to_string(12345));
+//
+//	return 0;
+//}
+
+//void fun(int& x) { cout << "左值引用" << endl; }
+//void fun(const int& x) { cout << "const 左值引用" << endl; }
+//
+//void fun(int&& x) { cout << "右值引用" << endl; }
+//void fun(const int&& x) { cout << "const 右值引用" << endl; }
+//
+//// 模板函数：万能引用
+//template<class T>
+//void PerfectForward(T&& t)
+//{
+//	// 右值不能被修改，但是右值引用后右值需要被修改
+//	// 所以右值属性被修改为左值，否则无法实现移动构造和移动赋值
+//	// 期望保持实参属性，可以使用完美转发
+//	fun(forward<T>(t));
+//}
+//
+//int main()
+//{
+//	PerfectForward(10);		// 右值
+//
+//	int a = 20;
+//	PerfectForward(a);		// 左值
+//	PerfectForward(move(a));// 右值
+//
+//	const int b = 5;
+//	PerfectForward(b);		// 左值
+//	PerfectForward(move(b));// 右值
+//
+//	return 0;
+//}
+
+
+// 6个默认成员函数，C++11新增两个：移动构造函数和移动赋值运算符重载
+// 针对移动构造函数和移动赋值运算符重载于以下注意点：
+// 
+// 1)如果自己没有实现移动构造函数，且没有实现析构函数、拷贝构造、拷贝赋值重载中任意一个
+// 那么编译器会自动生成一个默认移动构造。默认生成的移动构造函数，对于内置类型成员会执行逐成员按字节拷贝
+// 自定义类型成员，则需要看这个成员是否实现移动构造
+// 如果实现了就调用移动构造，没有实现就调用拷贝构造
+// 
+// 2)如果自己没有实现移动赋值重载函数，且没有实现析构函数、拷贝构造、拷贝赋值重载中任意一个
+// 那么编译器会自动生成一个默认移动赋值。默认生成的移动赋值函数，对于内置类型成员会执行逐成员按字节拷贝
+// 自定义类型成员，则需要看这个成员是否实现移动赋值
+// 如果实现了就调用移动赋值，没有实现就调用拷贝赋值
+// 
+// 3)如果提供了移动构造或移动赋值，那么编译器不会自动拷贝构造和拷贝赋值
+
+//class Person
+//{
+//public:
+//	Person(const char* name = "", int age = 0)
+//		:_name(name)
+//		, _age(age)
+//	{}
+//
+//	/*Person(const Person& s)
+//		:_name(s._name)
+//		, _age(s._age)
+//	{}*/
+//
+//	/*Person& operator=(const Person& s)
+//	{
+//		if (this != &s)
+//		{
+//			_name = s._name;
+//			_age = s._age;
+//		}
+//
+//		return *this;
+//	}*/
+//
+//	// delete：禁止编译器生成默认函数
+//	//Person(Person&& p) = delete;
+//
+//	// default：强制编译器生成默认函数
+//	Person(const Person& p) = default;
+//	//Person(Person&& p) = default;
+//
+//	/*~Person()
+//	{}*/
+//
+//private:
+//	ykh::string _name;
+//	int _age;
+//};
+//
+//int main()
+//{
+//	Person p1;
+//	Person p2(p1);			// 默认的拷贝构造
+//	Person p3 = move(p1);	// 默认的移动构造
+//
+//	return 0;
+//}
+
+// Args是一个模板参数包，args是一个函数形参参数包
+// 声明一个参数包Args... args，这个参数包可以包含0到任意个模板参数
+//template<class ...Args>
+//void ShowList(Args... args)
+//{
+//	cout << sizeof...(args) << endl;
+//	
+//	// 不支持这么使用
+//	for (size_t i = 0; i < sizeof...(args); ++i)
+//	{
+//		cout << args[i] << " ";
+//	}
+//	cout << endl;
+//}
+
+//void _ShowList()
+//{
+//	cout << endl;
+//}
+//
+//// 编译时递归推演
+//// 第一个模板参数依次解析获取参数值
+//template <class T, class ...Args>
+//void _ShowList(const T& val, Args... args)
+//{
+//	cout << val << " ";
+//	_ShowList(args...);
+//}
+//
+//template<class ...Args>
+//void ShowList(Args... args)
+//{
+//	_ShowList(args...);
+//}
+
+// 展开函数
+//template<class T>
+//int PrintArgs(T&& t)
+//{
+//	cout << t << " ";
+//	return 0;
+//}
+//
+//template <class ...Args>
+//void ShowList(Args... args)
+//{
+//	// 初始化arr，强行让编译器解析参数包，参数包有几个参数，PrintArgs就依次推演生成几个
+//	int arr[] = { PrintArgs(args)... };
+//	cout << endl;
+//}
+//
+//int main()
+//{
+//	ShowList(1);
+//	ShowList(1, 'x');
+//	ShowList(1, 2.2, 'y');
+//	ShowList(1, 2, 3, 4.4);
+//
+//	return 0;
+//}
+
 int main()
 {
-	ykh::string s = ykh::to_string(12345);
+	ykh::list<pair<ykh::string, int>> lt;
+	cout << endl;
 
-	//s = ykh::to_string(12345);
+	lt.push_back(make_pair("11111", 1));
+	lt.emplace("22222", 2);
 
 	return 0;
 }
