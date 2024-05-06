@@ -4,6 +4,8 @@
 #include <vector>
 #include <list>
 #include <map>
+#include <algorithm>
+#include <functional>
 #include <assert.h>
 using namespace std;
 
@@ -543,13 +545,147 @@ namespace ykh
 //	return 0;
 //}
 
+//int main()
+//{
+//	ykh::list<pair<ykh::string, int>> lt;
+//	cout << endl;
+//
+//	lt.push_back(make_pair("11111", 1));
+//	lt.emplace("22222", 2);
+//
+//	return 0;
+//}
+
+struct Goods
+{
+	string _name;
+	double _price;
+	int _evaluate;
+
+	Goods(const char* name, double price, int evaluate)
+		:_name(name)
+		,_price(price)
+		,_evaluate(evaluate)
+	{}
+};
+
+//int main()
+//{
+//	vector<Goods> v = { {"苹果",2.1,4},{"香蕉", 3, 5},{"西瓜",2.5,5},{"桃子",3.2,3} };
+//	sort(v.begin(), v.end(), [](const Goods& g1, const Goods& g2) {return g1._evaluate > g2._evaluate; });
+//
+//	return 0;
+//}
+
+//int main()
+//{
+//	// 匿名函数对象
+//	auto f1 = [](int x) {cout << x << endl; return 0; };
+//	f1(1);
+//
+//	return 0;
+//}
+
+// 包装器
+void y_swap(int& x, int& y)
+{
+	int tmp = x;
+	x = y;
+	y = tmp;
+}
+
+struct Swap
+{
+	void operator()(int& x, int& y)
+	{
+		int tmp = x;
+		x = y;
+		y = tmp;
+	}
+};
+
+//int main()
+//{
+//	int x = 10, y = 20;
+//	cout << x << " " << y << endl;
+//	auto swaplambda = [](int& x, int& y)
+//		{
+//			int tmp = x;
+//			x = y;
+//			y = tmp;
+//		};
+//	function<void(int&, int&)> f1(y_swap);
+//	f1(x, y);
+//	cout << x << " " << y << endl;
+//
+//	function<void(int&, int&)> f2 = Swap();
+//	f2(x, y);
+//	cout << x << " " << y << endl;
+//
+//	function<void(int&, int&)> f3 = swaplambda;
+//	f3(x, y);
+//	cout << x << " " << y << endl;
+//
+//	map<string, function<void(int&, int&)>> cmdOP = {
+//		{"函数指针", y_swap},
+//		{"仿函数", Swap()},
+//		{"lambda", swaplambda} };
+//
+//	cmdOP["函数指针"](x, y);
+//	cout << x << " " << y << endl;
+//
+//	return 0;
+//}
+
+class Plus
+{
+public:
+	static int plusi(int a, int b)
+	{
+		return a + b;
+	}
+	double plusd(double a, double b)
+	{
+		return a + b;
+	}
+};
+
 int main()
 {
-	ykh::list<pair<ykh::string, int>> lt;
-	cout << endl;
+	// 成员函数取地址比较特殊，要加类域和&
+	function<int(int, int)> f1 = &Plus::plusi;
+	cout << f1(10, 20) << endl;
 
-	lt.push_back(make_pair("11111", 1));
-	lt.emplace("22222", 2);
+	function<double(Plus*, double, double)> f2 = &Plus::plusd;
+	Plus ps;
+	cout << f2(&ps, 10.1, 20.2) << endl;
+
+	function<double(Plus, double, double)> f3 = &Plus::plusd;
+	cout << f3(Plus(), 11.1, 22.2) << endl;
+
+	function<double(double, double)> f4 = bind(&Plus::plusd, Plus(), placeholders::_1, placeholders::_2);
+	cout << f4(22.2, 33.3) << endl;
 
 	return 0;
 }
+
+int Sub(int a, int b)
+{
+	return a - b;
+}
+
+//int main()
+//{
+//	function<int(int, int)> f1 = Sub;
+//	cout << f1(10, 5) << endl;
+//
+//	// 调整参数顺序
+//	function<int(int, int)> f2 = bind(Sub, placeholders::_2, placeholders::_1);
+//	cout << f2(10, 5) << endl;
+//
+//	// 调整参数个数，可以通过bind时写死固定
+//	function<int(int)> f3 = bind(Sub, 15, placeholders::_1);
+//	cout << f3(10) << endl;
+//
+//	return 0;
+//}
