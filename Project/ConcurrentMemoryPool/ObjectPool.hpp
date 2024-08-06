@@ -1,9 +1,6 @@
 #pragma once
 
-#include <iostream>
-
-using std::cout;
-using std::endl;
+#include "Common.h"
 
 #ifdef _WIN64
 	#include <windows.h>
@@ -24,10 +21,11 @@ inline static void* systemAlloc(size_t kpage)
 	brk(start + kpage * 8 * 1024);
 #endif
 	if (ptr == nullptr)
-		std::bad_alloc();
+		throw std::bad_alloc();
 	return ptr;
 }
 
+// ¶¨³¤ÄÚ´æ³Ø
 template<class T>
 class ObjectPool
 {
