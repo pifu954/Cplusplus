@@ -2,29 +2,6 @@
 
 #include "Common.h"
 
-#ifdef _WIN64
-	#include <windows.h>
-#else
-	#include <unistd.h>
-	#include <sys/mman.h>
-#endif
-
-// 直接去堆上按页申请空间
-inline static void* systemAlloc(size_t kpage)
-{
-#ifdef _WIN64
-	void* ptr = VirtualAlloc(nullptr, kpage * 8 * 1024,
-		MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-#else
-	void* ptr = sbrk(0);
-	char* start = ptr;
-	brk(start + kpage * 8 * 1024);
-#endif
-	if (ptr == nullptr)
-		throw std::bad_alloc();
-	return ptr;
-}
-
 // 定长内存池
 template<class T>
 class ObjectPool

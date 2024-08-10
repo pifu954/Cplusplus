@@ -15,4 +15,5 @@ private:
 	FreeList _freeLists[NFREELISTS];
 };
 
+// Thread Local Storage（线程局部存储）TLS
 static _declspec(thread) ThreadCache* TLS_ThreadCache = nullptr;
