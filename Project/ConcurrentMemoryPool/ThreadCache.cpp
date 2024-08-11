@@ -18,14 +18,14 @@ void* ThreadCache::FetchFromCentralCache(size_t index, size_t size)
 	void* start = nullptr;
 	void* end = nullptr;
 	size_t actualNum = CentralCache::GetInstance()->FetchRangeObj(start, end, batchNum, size);
-	assert(actualNum > 1);
+	assert(actualNum > 0);
 	if (actualNum == 1)
 	{
 		assert(start == end);
 	}
 	else
 	{
-		_freeLists[index].Push(NextObj(start), end);
+		_freeLists[index].Push(NextObj(start), end, actualNum - 1);
 	}
 
 	return start;
@@ -54,7 +54,19 @@ void ThreadCache::DeAllocate(void* ptr, size_t size)
 	// 找映射的自由链表桶，把对象插入
 	size_t index = SizeClass::Index(size);
 	_freeLists[index].Push(ptr);
+
+	// 当链表长度大于一次申请的内存时就还一段list给central cache
+	if (_freeLists[index].Size() >= _freeLists[index].MaxSize())
+	{
+		ListTooLong(_freeLists[index], size);
+	}
 }
 
+void ThreadCache::ListTooLong(FreeList& list, size_t size)
+{
+	void* start = nullptr;
+	void* end = nullptr;
+	list.Pop(start, end, list.MaxSize());
 
-
+	CentralCache::GetInstance()->ReleaseListToSpans(start, size);
+}

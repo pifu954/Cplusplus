@@ -81,10 +81,29 @@ void TestTLS()
 	t2.join();
 }
 
+void TestConcurrentAlloc1()
+{
+	void* p1 = ConcurrentAlloc(8);
+	void* p2 = ConcurrentAlloc(100);
+}
+
+void TestConcurrentAlloc2()
+{
+	for (int i = 0; i < 1024; i++)
+	{
+		void* p = ConcurrentAlloc(6);
+		cout << p << endl;
+	}
+
+	void* p = ConcurrentAlloc(6);
+	cout << p << endl;
+}
+
 int main()
 {
 	//TestObjectPool();
-	TestTLS();
+	//TestTLS();
+	TestConcurrentAlloc2();
 
 	return 0;
 }

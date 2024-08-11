@@ -2,11 +2,14 @@
 
 #include <iostream>
 #include <vector>
+#include <algorithm>
+#include <unordered_map>
+
 #include <time.h>
 #include <assert.h>
+
 #include <thread>
 #include <mutex>
-#include <algorithm>
 
 using std::cout;
 using std::endl;
@@ -73,12 +76,15 @@ public:
 		// 头插
 		NextObj(obj) = _freelist;
 		_freelist = obj;
+		++_size;
 	}
 
-	void Push(void* start, void* end)
+	void Push(void* start, void* end, size_t n)
 	{
 		NextObj(end) = _freelist;
 		_freelist = start;
+
+		_size += n;
 	}
 
 	void* Pop()
@@ -88,8 +94,25 @@ public:
 		// 头删
 		void* obj = _freelist;
 		_freelist = NextObj(obj);
+		--_size;
 
 		return obj;
+	}
+
+	void Pop(void*& start, void* end, size_t n)
+	{
+		assert(n <= _size);
+		start = _freelist;
+		end = start;
+
+		for (size_t i = 0; i < n - 1; ++i)
+		{
+			end = NextObj(end);
+		}
+
+		_freelist = NextObj(end);
+		NextObj(end) = nullptr;
+		_size -= n;
 	}
 
 	bool Empty()
@@ -102,9 +125,15 @@ public:
 		return _maxSize;
 	}
 
+	size_t Size()
+	{
+		return _size;
+	}
+
 private:
 	void* _freelist = nullptr;
-	size_t _maxSize = 0;
+	size_t _maxSize = 1;
+	size_t _size = 0;
 };
 
 // 管理对齐和映射等关系
