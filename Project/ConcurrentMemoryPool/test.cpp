@@ -99,11 +99,31 @@ void TestConcurrentAlloc2()
 	cout << p << endl;
 }
 
+void TestConcurrentFree()
+{
+	void* p1 = ConcurrentAlloc(8);
+	void* p2 = ConcurrentAlloc(1);
+	void* p3 = ConcurrentAlloc(6);
+	void* p4 = ConcurrentAlloc(2);
+	void* p5 = ConcurrentAlloc(5);
+	void* p6 = ConcurrentAlloc(5);
+	void* p7 = ConcurrentAlloc(5);
+
+	ConcurrentFree(p1, 8);
+	ConcurrentFree(p2, 1);
+	ConcurrentFree(p3, 6);
+	ConcurrentFree(p4, 2);
+	ConcurrentFree(p5, 5);
+	ConcurrentFree(p6, 5);
+	ConcurrentFree(p7, 5);
+}
+
 int main()
 {
 	//TestObjectPool();
 	//TestTLS();
-	TestConcurrentAlloc2();
+	//TestConcurrentAlloc2();
+	TestConcurrentFree();
 
 	return 0;
 }

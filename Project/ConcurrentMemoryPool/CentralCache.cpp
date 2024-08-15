@@ -21,6 +21,7 @@ Span* CentralCache::GetOneSpan(spanList& list, size_t size)
 	// 使用桶锁会在遍历时频繁睡眠唤醒，影响效率
 	PageCache::GetInstance()->_pageMtx.lock();
 	Span* span = PageCache::GetInstance()->NewSpan(SizeClass::NumMovePage(size));
+	span->_isUse = true;
 	PageCache::GetInstance()->_pageMtx.unlock();
 
 	// 计算span的大块内存的起始地址和大块内存字节数
@@ -102,6 +103,8 @@ void CentralCache::ReleaseListToSpans(void* start, size_t size)
 			PageCache::GetInstance()->_pageMtx.lock();
 			PageCache::GetInstance()->ReleaseSpanToPageCache(span);
 			PageCache::GetInstance()->_pageMtx.unlock();
+
+			_spanLists[index]._mtx.lock();
 		}
 
 		start = next;

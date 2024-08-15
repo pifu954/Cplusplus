@@ -12,7 +12,7 @@ void* ThreadCache::FetchFromCentralCache(size_t index, size_t size)
 	size_t batchNum = min(_freeLists[index].MaxSize(), SizeClass::NumMoveSize(size));
 	if (_freeLists[index].MaxSize() == batchNum)
 	{
-		_freeLists[index].MaxSize() += 2;
+		_freeLists[index].MaxSize() += 1;
 	}
 
 	void* start = nullptr;

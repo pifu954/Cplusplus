@@ -30,6 +30,11 @@ Span* PageCache::NewSpan(size_t k)
 
 			_spanLists[nspan->_n].PushFront(nspan);
 
+			// 存储nSpan的首位页号跟nSpan映射
+			// 方便page cache回收内存时进行的合并查找
+			_idSpanMap[nspan->_pageId] = nspan;
+			_idSpanMap[nspan->_pageId + nspan->_n - 1] = nspan;
+
 			// 建立id和span的映射，方便central cache回收小块内存时，查找对应的span
 			for (PAGE_ID i = 0; i < kspan->_n; i++)
 			{
@@ -69,5 +74,66 @@ Span* PageCache::MapObjectToSpan(void* obj)
 
 void PageCache::ReleaseSpanToPageCache(Span* span)
 {
+	// 向前合并
+	while (1)
+	{
+		PAGE_ID prevId = span->_pageId - 1;
+		auto ret = _idSpanMap.find(prevId);
+		// 前面的页号没有，停止合并
+		if (ret == _idSpanMap.end())
+		{
+			break;
+		}
 
+		// 前面相邻页的span在使用，停止合并
+		Span* prevSpan = ret->second;
+		if (prevSpan->_isUse == true)
+		{
+			break;
+		}
+
+		// 合并出超过128页的span没办法管理，停止合并
+		if (span->_n + prevSpan->_n > NPAGES - 1)
+		{
+			break;
+		}
+
+		span->_pageId = prevSpan->_pageId;
+		span->_n += prevSpan->_n;
+
+		_spanLists[prevSpan->_n].Erase(prevSpan);
+		delete prevSpan;
+	}
+
+	// 向后合并
+	while (1)
+	{
+		PAGE_ID nextId = span->_pageId + 1;
+		auto ret = _idSpanMap.find(nextId);
+		if (ret == _idSpanMap.end())
+		{
+			break;
+		}
+
+		Span* nextSpan = ret->second;
+		if(nextSpan->_isUse == true)
+		{
+			break;
+		}
+
+		if (span->_n + nextSpan->_n > NPAGES - 1)
+		{
+			break;
+		}
+
+		span->_n += nextSpan->_n;
+
+		_spanLists[nextSpan->_n].Erase(nextSpan);
+		delete nextSpan;
+	}
+
+	_spanLists[span->_n].PushFront(span);
+	span->_isUse = false;
+	_idSpanMap[span->_pageId] = span;
+	_idSpanMap[span->_pageId + span->_n - 1] = span;
 }

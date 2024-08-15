@@ -279,6 +279,8 @@ struct Span
 
 	size_t _useCount = 0;		// 切好的小内存块，被分配给thread cache的数量
 	void* _freeList = nullptr;	// 管理切好的小内存块的自由链表
+
+	bool _isUse = false;		// 是否在被使用
 };
 
 class spanList
