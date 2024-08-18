@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Common.h"
+#include "ObjectPool.hpp"
+#include "PageMap.h"
 
 class PageCache
 {
@@ -25,7 +27,12 @@ private:
 
 	static PageCache _sInst;
 	spanList _spanLists[NPAGES];
-	std::unordered_map<PAGE_ID, Span*> _idSpanMap;
+	ObjectPool<Span> _spanPool;
+
+	//std::unordered_map<PAGE_ID, Span*> _idSpanMap;
+	//std::map<PAGE_ID, Span*> _idSpanMap;
+	TCMalloc_PageMap1<32 - PAGE_SHIFT> _idSpanMap;
+
 public:
 	std::mutex _pageMtx;
 };

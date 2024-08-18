@@ -28,7 +28,7 @@ public:
 			{
 				_remainBytes = 128 * 1024;
 				//_memory = (char*)malloc(_remainBytes);
-				_memory = (char*)systemAlloc(_remainBytes >> 13);
+				_memory = (char*)SystemAlloc(_remainBytes >> 13);
 				if (_memory == nullptr)
 					throw std::bad_alloc();
 			}

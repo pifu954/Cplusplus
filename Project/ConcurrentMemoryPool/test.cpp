@@ -109,21 +109,30 @@ void TestConcurrentFree()
 	void* p6 = ConcurrentAlloc(5);
 	void* p7 = ConcurrentAlloc(5);
 
-	ConcurrentFree(p1, 8);
-	ConcurrentFree(p2, 1);
-	ConcurrentFree(p3, 6);
-	ConcurrentFree(p4, 2);
-	ConcurrentFree(p5, 5);
-	ConcurrentFree(p6, 5);
-	ConcurrentFree(p7, 5);
+	ConcurrentFree(p1);
+	ConcurrentFree(p2);
+	ConcurrentFree(p3);
+	ConcurrentFree(p4);
+	ConcurrentFree(p5);
+	ConcurrentFree(p6);
+	ConcurrentFree(p7);
 }
 
-int main()
+void BigTest()
 {
-	//TestObjectPool();
-	//TestTLS();
-	//TestConcurrentAlloc2();
-	TestConcurrentFree();
-
-	return 0;
+	void* p1 = ConcurrentAlloc(257 * 1024);
+	ConcurrentFree(p1);
+	void* p2 = ConcurrentAlloc(129 * 8 * 1024);
+	ConcurrentFree(p2);
 }
+
+//int main()
+//{
+//	//TestObjectPool();
+//	//TestTLS();
+//	//TestConcurrentAlloc2();
+//	TestConcurrentFree();
+//	BigTest();
+//
+//	return 0;
+//}

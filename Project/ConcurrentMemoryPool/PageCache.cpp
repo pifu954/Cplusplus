@@ -4,11 +4,34 @@ PageCache PageCache::_sInst;
 
 Span* PageCache::NewSpan(size_t k)
 {
-	assert(k > 0 && k < NPAGES);
-	// 先检查第k个桶里面有没有span
+	assert(k > 0);
+	// 大于128 page的直接向堆申请
+	if (k > NPAGES - 1)
+	{
+		void* ptr = SystemAlloc(k);
+		//Span* span = new Span;
+		Span* span = _spanPool.New();
+
+		span->_pageId = (PAGE_ID)ptr >> PAGE_SHIFT;
+		span->_n = k;
+
+		//_idSpanMap[span->_pageId] = span;
+		_idSpanMap.set(span->_pageId, span);
+
+		return span;
+	}
+
+	// 检查第k个桶里面有没有span
 	if (!_spanLists[k].Empty())
 	{
-		return _spanLists[k].PopFront();
+		Span* kspan = _spanLists[k].PopFront();
+
+		for (PAGE_ID i = 0; i < kspan->_n; i++)
+		{
+			_idSpanMap.set(kspan->_pageId + i, kspan);
+		}
+
+		return kspan;
 	}
 
 	// 检查一下后面的桶里面有没有span，如果有可以把他它进行切分
@@ -32,13 +55,16 @@ Span* PageCache::NewSpan(size_t k)
 
 			// 存储nSpan的首位页号跟nSpan映射
 			// 方便page cache回收内存时进行的合并查找
-			_idSpanMap[nspan->_pageId] = nspan;
-			_idSpanMap[nspan->_pageId + nspan->_n - 1] = nspan;
+			/*_idSpanMap[nspan->_pageId] = nspan;
+			_idSpanMap[nspan->_pageId + nspan->_n - 1] = nspan;*/
+			_idSpanMap.set(nspan->_pageId, nspan);
+			_idSpanMap.set(nspan->_pageId + nspan->_n - 1, nspan);
 
 			// 建立id和span的映射，方便central cache回收小块内存时，查找对应的span
 			for (PAGE_ID i = 0; i < kspan->_n; i++)
 			{
-				_idSpanMap[kspan->_pageId + i] = kspan;
+				//_idSpanMap[kspan->_pageId + i] = kspan;
+				_idSpanMap.set(kspan->_pageId + i, kspan);
 			}
 
 			return kspan;
@@ -47,8 +73,9 @@ Span* PageCache::NewSpan(size_t k)
 
 	// 走到这个位置就说明后面没有大页的span了
 	// 这时就去找堆要一个128页的span
-	Span* maxSpan = new Span;
-	void* ptr = systemAlloc(NPAGES - 1);
+	// Span* maxSpan = new Span;
+	Span* maxSpan = _spanPool.New();
+	void* ptr = SystemAlloc(NPAGES - 1);
 	maxSpan->_pageId = (PAGE_ID)ptr >> PAGE_SHIFT;
 	maxSpan->_n = NPAGES - 1;
 
@@ -60,7 +87,7 @@ Span* PageCache::NewSpan(size_t k)
 Span* PageCache::MapObjectToSpan(void* obj)
 {
 	PAGE_ID id = (PAGE_ID)obj >> PAGE_SHIFT;
-	auto ret = _idSpanMap.find(id);
+	/*auto ret = _idSpanMap.find(id);
 	if (ret != _idSpanMap.end())
 	{
 		return ret->second;
@@ -69,24 +96,41 @@ Span* PageCache::MapObjectToSpan(void* obj)
 	{
 		assert(false);
 		return nullptr;
-	}
+	}*/
+
+	auto ret = (Span*)_idSpanMap.get(id);
+	assert(ret != nullptr);
+	return ret;
 }
 
 void PageCache::ReleaseSpanToPageCache(Span* span)
 {
+	// 大于128 page的直接还给堆
+	if (span->_n > NPAGES - 1)
+	{
+		size_t size = span->_objSize;
+		void* ptr = (void*)(span->_pageId << PAGE_SHIFT);
+		SystemFree(ptr, size);
+		//delete span;
+		_spanPool.Delete(span);
+
+		return;
+	}
+		
 	// 向前合并
 	while (1)
 	{
 		PAGE_ID prevId = span->_pageId - 1;
-		auto ret = _idSpanMap.find(prevId);
+		// auto ret = _idSpanMap.find(prevId);
+		auto ret = (Span*)_idSpanMap.get(prevId);
 		// 前面的页号没有，停止合并
-		if (ret == _idSpanMap.end())
+		if (ret == nullptr)
 		{
 			break;
 		}
 
 		// 前面相邻页的span在使用，停止合并
-		Span* prevSpan = ret->second;
+		Span* prevSpan = ret;
 		if (prevSpan->_isUse == true)
 		{
 			break;
@@ -102,21 +146,22 @@ void PageCache::ReleaseSpanToPageCache(Span* span)
 		span->_n += prevSpan->_n;
 
 		_spanLists[prevSpan->_n].Erase(prevSpan);
-		delete prevSpan;
+		_spanPool.Delete(prevSpan);
 	}
 
 	// 向后合并
 	while (1)
 	{
-		PAGE_ID nextId = span->_pageId + 1;
-		auto ret = _idSpanMap.find(nextId);
-		if (ret == _idSpanMap.end())
+		PAGE_ID nextId = span->_pageId + span->_n;
+		// auto ret = _idSpanMap.find(nextId);
+		auto ret = (Span*)_idSpanMap.get(nextId);
+		if (ret == nullptr)
 		{
 			break;
 		}
 
-		Span* nextSpan = ret->second;
-		if(nextSpan->_isUse == true)
+		Span* nextSpan = ret;
+		if (nextSpan->_isUse == true)
 		{
 			break;
 		}
@@ -129,11 +174,14 @@ void PageCache::ReleaseSpanToPageCache(Span* span)
 		span->_n += nextSpan->_n;
 
 		_spanLists[nextSpan->_n].Erase(nextSpan);
-		delete nextSpan;
+		_spanPool.Delete(nextSpan);
 	}
 
 	_spanLists[span->_n].PushFront(span);
 	span->_isUse = false;
-	_idSpanMap[span->_pageId] = span;
-	_idSpanMap[span->_pageId + span->_n - 1] = span;
+	_idSpanMap.set(span->_pageId, span);
+	_idSpanMap.set(span->_pageId + span->_n - 1, span);
+
+	/*_idSpanMap[span->_pageId] = span;
+	_idSpanMap[span->_pageId + span->_n - 1] = span;*/
 }

@@ -4,6 +4,7 @@
 #include <vector>
 #include <algorithm>
 #include <unordered_map>
+#include <map>
 
 #include <time.h>
 #include <assert.h>
@@ -24,13 +25,13 @@ static const int PAGE_SHIFT = 13;
 #elif _WIN32
 	typedef size_t PAGE_ID;
 #else
-	// 32位编译
-	#ifdef _M_IX86		// _M_IX86 : 32bit处理器
-		typedef unsigned long long PAGE_ID;
-	#endif // _M_IX86
+// 32位编译
+#ifdef _M_IX86		// _M_IX86 : 32bit处理器
+	typedef unsigned long long PAGE_ID;
+#endif // _M_IX86
 	// 64位编译
 	#ifdef _M_X64		// _M_X64 : 64bit AMD and Intel处理器(VC2008及以后)
-		typedef size_t PAGE_ID;
+	typedef size_t PAGE_ID;
 	#endif
 #endif
 
@@ -42,22 +43,39 @@ static const int PAGE_SHIFT = 13;
 	#include <unistd.h>
 	#include <sys/mman.h>
 #endif
-#include <mutex>
 
 // 直接去堆上按页申请空间
-inline static void* systemAlloc(size_t kpage)
+inline static void* SystemAlloc(size_t kpage)
 {
 #ifdef _WIN64
 	void* ptr = VirtualAlloc(nullptr, kpage << 13,
 		MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-#else
-	void* ptr = sbrk(0);
-	char* start = ptr;
-	brk(start + kpage * 8 * 1024);
-#endif
 	if (ptr == nullptr)
 		throw std::bad_alloc();
+#elif _WIN32
+	void* ptr = VirtualAlloc(nullptr, kpage << 13,
+		MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+	if (ptr == nullptr)
+		throw std::bad_alloc();
+#else
+	void* ptr = mmap(NULL, kpage << 13, PROT_READ | PROT_WRITE, MAP_PRIVATE
+		| MAP_ANONYMOUS, -1, 0);
+	if (ptr == (void*)-1)
+		throw std::bad_alloc();
+	memset(ptr, 0, kpage << 13);
+#endif	
 	return ptr;
+}
+
+inline static void SystemFree(void* ptr, size_t kpage)
+{
+#ifdef _WIN64
+	VirtualFree(ptr, 0, MEM_RELEASE);
+#elif _WIN32
+	VirtualFree(ptr, 0, MEM_RELEASE);
+#else
+	munmap(ptr, kpage << 13);
+#endif
 }
 
 static void*& NextObj(void* obj)
@@ -191,8 +209,7 @@ public:
 		}
 		else
 		{
-			assert(false);
-			return -1;
+			return _RoundUp(bytes, 1 << PAGE_SHIFT);
 		}
 	}
 
@@ -277,6 +294,7 @@ struct Span
 	Span* prev = nullptr;		// 双向链表结构
 	Span* next = nullptr;
 
+	size_t _objSize = 0;		// 切好的小对象的大小
 	size_t _useCount = 0;		// 切好的小内存块，被分配给thread cache的数量
 	void* _freeList = nullptr;	// 管理切好的小内存块的自由链表
 
