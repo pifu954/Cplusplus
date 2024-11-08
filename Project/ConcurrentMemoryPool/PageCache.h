@@ -27,10 +27,10 @@ private:
 
 	static PageCache _sInst;
 	spanList _spanLists[NPAGES];
-	ObjectPool<Span> _spanPool;
+	ObjectPool<Span> _spanPool; // Ìæ»»newºÍdelete
 
-	//std::unordered_map<PAGE_ID, Span*> _idSpanMap;
-	//std::map<PAGE_ID, Span*> _idSpanMap;
+	// std::unordered_map<PAGE_ID, Span*> _idSpanMap;
+	// std::map<PAGE_ID, Span*> _idSpanMap;
 	TCMalloc_PageMap1<32 - PAGE_SHIFT> _idSpanMap;
 
 public:

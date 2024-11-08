@@ -8,7 +8,7 @@ static void* ConcurrentAlloc(size_t size)
 {
 	if (size > MAX_BYTES)
 	{
-		size_t alignSize = SizeClass::RoundUp(size);
+		size_t alignSize = SizeClass::AlignUp(size);
 		size_t kpage = alignSize >> PAGE_SHIFT;
 
 		PageCache::GetInstance()->_pageMtx.lock();

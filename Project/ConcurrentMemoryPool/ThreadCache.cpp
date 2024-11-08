@@ -34,7 +34,7 @@ void* ThreadCache::FetchFromCentralCache(size_t index, size_t size)
 void* ThreadCache::Allocate(size_t size)
 {
 	assert(size <= MAX_BYTES);
-	size_t aligSize = SizeClass::RoundUp(size);
+	size_t aligSize = SizeClass::AlignUp(size);
 	size_t index = SizeClass::Index(size);
 	if (!_freeLists[index].Empty())
 	{
@@ -55,7 +55,7 @@ void ThreadCache::DeAllocate(void* ptr, size_t size)
 	size_t index = SizeClass::Index(size);
 	_freeLists[index].Push(ptr);
 
-	// 当链表长度大于一次申请的内存时就还一段list给central cache
+	// 当链表长度大于等于一次性申请的长度时就还一段list给central cache
 	if (_freeLists[index].Size() >= _freeLists[index].MaxSize())
 	{
 		ListTooLong(_freeLists[index], size);

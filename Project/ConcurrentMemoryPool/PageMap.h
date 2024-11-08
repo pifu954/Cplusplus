@@ -18,7 +18,7 @@ public:
 	{
 		//array_ = reinterpret_cast<void**>((*allocator)(sizeof(void*) << BITS));
 		size_t size = sizeof(void*) << BITS;
-		size_t alignSize = SizeClass::_RoundUp(size, 1 << PAGE_SHIFT);
+		size_t alignSize = SizeClass::_AlignUp(size, 1 << PAGE_SHIFT);
 		array_ = (void**)SystemAlloc(alignSize >> PAGE_SHIFT);
 		memset(array_, 0, sizeof(void*) << BITS);
 	}

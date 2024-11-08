@@ -12,7 +12,7 @@ Span* CentralCache::GetOneSpan(spanList& list, size_t size)
 		if (it->_freeList != nullptr)
 			return it;
 		else
-			it = it->next;
+			it = it->_next;
 	}
 	// 先把central cache的桶锁解掉，这样如果其他线程释放内存对象回来，不会阻塞
 	list._mtx.unlock();
@@ -96,8 +96,8 @@ void CentralCache::ReleaseListToSpans(void* start, size_t size)
 		{
 			_spanLists[index].Erase(span);
 			span->_freeList = nullptr;
-			span->prev = nullptr;
-			span->next = nullptr;
+			span->_prev = nullptr;
+			span->_next = nullptr;
 
 			// 释放span给page cache时，使用page cache的锁就可以了
 			// 这时把桶锁解掉，让别的线程可以使用桶，提升效率

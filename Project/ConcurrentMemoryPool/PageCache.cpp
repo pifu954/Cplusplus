@@ -15,19 +15,20 @@ Span* PageCache::NewSpan(size_t k)
 		span->_pageId = (PAGE_ID)ptr >> PAGE_SHIFT;
 		span->_n = k;
 
-		//_idSpanMap[span->_pageId] = span;
+		// _idSpanMap[span->_pageId] = span;
 		_idSpanMap.set(span->_pageId, span);
 
 		return span;
 	}
 
-	// 检查第k个桶里面有没有span
+	// 检查第k个桶里面有没有span，有的话直接返回一个
 	if (!_spanLists[k].Empty())
 	{
 		Span* kspan = _spanLists[k].PopFront();
 
 		for (PAGE_ID i = 0; i < kspan->_n; i++)
 		{
+			// _idSpanMap[kspan->_pageId + i] = kspan;
 			_idSpanMap.set(kspan->_pageId + i, kspan);
 		}
 
@@ -63,7 +64,7 @@ Span* PageCache::NewSpan(size_t k)
 			// 建立id和span的映射，方便central cache回收小块内存时，查找对应的span
 			for (PAGE_ID i = 0; i < kspan->_n; i++)
 			{
-				//_idSpanMap[kspan->_pageId + i] = kspan;
+				// _idSpanMap[kspan->_pageId + i] = kspan;
 				_idSpanMap.set(kspan->_pageId + i, kspan);
 			}
 
@@ -87,7 +88,8 @@ Span* PageCache::NewSpan(size_t k)
 Span* PageCache::MapObjectToSpan(void* obj)
 {
 	PAGE_ID id = (PAGE_ID)obj >> PAGE_SHIFT;
-	/*auto ret = _idSpanMap.find(id);
+	/*std::unique_lock<std::mutex> lock(_pageMtx);
+	auto ret = _idSpanMap.find(id);
 	if (ret != _idSpanMap.end())
 	{
 		return ret->second;
@@ -121,9 +123,13 @@ void PageCache::ReleaseSpanToPageCache(Span* span)
 	while (1)
 	{
 		PAGE_ID prevId = span->_pageId - 1;
-		// auto ret = _idSpanMap.find(prevId);
+		//auto ret = _idSpanMap.find(prevId);
+		//// 前面的页号没有，停止合并
+		//if (ret == _idSpanMap.end())
+		//{
+		//	break;
+		//}
 		auto ret = (Span*)_idSpanMap.get(prevId);
-		// 前面的页号没有，停止合并
 		if (ret == nullptr)
 		{
 			break;
@@ -153,7 +159,11 @@ void PageCache::ReleaseSpanToPageCache(Span* span)
 	while (1)
 	{
 		PAGE_ID nextId = span->_pageId + span->_n;
-		// auto ret = _idSpanMap.find(nextId);
+		/*auto ret = _idSpanMap.find(nextId);
+		if (ret == _idSpanMap.end())
+		{
+			break;
+		}*/
 		auto ret = (Span*)_idSpanMap.get(nextId);
 		if (ret == nullptr)
 		{
@@ -179,9 +189,9 @@ void PageCache::ReleaseSpanToPageCache(Span* span)
 
 	_spanLists[span->_n].PushFront(span);
 	span->_isUse = false;
+	//_idSpanMap[span->_pageId] = span;
+	//_idSpanMap[span->_pageId + span->_n - 1] = span;
+
 	_idSpanMap.set(span->_pageId, span);
 	_idSpanMap.set(span->_pageId + span->_n - 1, span);
-
-	/*_idSpanMap[span->_pageId] = span;
-	_idSpanMap[span->_pageId + span->_n - 1] = span;*/
 }
