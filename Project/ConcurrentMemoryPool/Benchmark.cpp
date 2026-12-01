@@ -1,4 +1,4 @@
-#include "ConcurrentAlloc.h"
+﻿#include "ConcurrentAlloc.h"
 
 // ntimes 一轮申请和释放内存的次数
 // rounds 轮次
@@ -43,13 +43,13 @@ void BenchmarkMalloc(size_t ntimes, size_t nworks, size_t rounds)
 		t.join();
 	}
 
-	printf("%zu个线程并发执行%zu轮次，每轮次malloc %zu次: 花费：%u ms\n",
+	printf("%zu个线程并发执行%zu轮次，每轮次malloc %zu次: 花费：%zu ms\n",
 		nworks, rounds, ntimes, malloc_costtime.load());
 
-	printf("%zu个线程并发执行%zu轮次，每轮次free %zu次: 花费：%u ms\n",
+	printf("%zu个线程并发执行%zu轮次，每轮次free %zu次: 花费：%zu ms\n",
 		nworks, rounds, ntimes, free_costtime.load());
 
-	printf("%zu个线程并发malloc&free %zu次，总计花费：%u ms\n",
+	printf("%zu个线程并发malloc&free %zu次，总计花费：%zu ms\n",
 		nworks, nworks * rounds * ntimes, malloc_costtime.load() + free_costtime.load());
 }
 
@@ -96,13 +96,13 @@ void BenchmarkConcurrentMalloc(size_t ntimes, size_t nworks, size_t rounds)
 		t.join();
 	}
 
-	printf("%zu个线程并发执行%zu轮次，每轮次concurrent alloc %zu次: 花费：%u ms\n",
+	printf("%zu个线程并发执行%zu轮次，每轮次concurrent alloc %zu次: 花费：%zu ms\n",
 		nworks, rounds, ntimes, malloc_costtime.load());
 
-	printf("%zu个线程并发执行%zu轮次，每轮次concurrent dealloc %zu次: 花费：%u ms\n",
+	printf("%zu个线程并发执行%zu轮次，每轮次concurrent dealloc %zu次: 花费：%zu ms\n",
 		nworks, rounds, ntimes, free_costtime.load());
 
-	printf("%zu个线程并发concurrent alloc&dealloc %zu次，总计花费：%u ms\n",
+	printf("%zu个线程并发concurrent alloc&dealloc %zu次，总计花费：%zu ms\n",
 		nworks, nworks * rounds * ntimes, malloc_costtime.load() + free_costtime.load());
 }
 
