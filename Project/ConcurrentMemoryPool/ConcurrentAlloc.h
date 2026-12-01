@@ -13,6 +13,7 @@ static void* ConcurrentAlloc(size_t size)
 
 		PageCache::GetInstance()->_pageMtx.lock();
 		Span* span = PageCache::GetInstance()->NewSpan(kpage);
+		span->_isUse = true;   // FIX: å¤§å— span ä¹Ÿå¿…é¡»æ ‡è®°ä¸ºåœ¨ç”¨
 		span->_objSize = size;
 		PageCache::GetInstance()->_pageMtx.unlock();
 
@@ -21,7 +22,7 @@ static void* ConcurrentAlloc(size_t size)
 	}
 	else
 	{
-		// Í¨¹ı TLS ÈÃÃ¿¸öÏß³ÌÎŞËøµÄ»ñÈ¡×Ô¼º×¨ÊôµÄ ThreadCache ¶ÔÏó
+		// é€šè¿‡ TLS è®©æ¯ä¸ªçº¿ç¨‹æ— é”çš„è·å–è‡ªå·±ä¸“å±çš„ ThreadCache å¯¹è±¡
 		if (TLS_ThreadCache == nullptr)
 		{
 			static ObjectPool<ThreadCache> tcPool;

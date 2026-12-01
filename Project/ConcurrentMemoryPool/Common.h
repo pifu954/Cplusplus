@@ -32,14 +32,14 @@ static const int PAGE_SHIFT = 13;
 	// Linux...
 #endif
 
-// Ö±½ÓÈ¥¶ÑÉÏ°´Ò³ÉêÇë¿Õ¼ä
+// ç›´æ¥å»å †ä¸ŠæŒ‰é¡µç”³è¯·ç©ºé—´
 inline static void* SystemAlloc(size_t kpage)
 {
 #ifdef _WIN32
 	void* ptr = VirtualAlloc(nullptr, kpage << 13,
 		MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 #else
-	// LinuxÏÂÊ¹ÓÃbrk mmapµÈ
+	// Linuxä¸‹ä½¿ç”¨brk mmapç­‰
 #endif	
 	if (ptr == nullptr)
 		throw std::bad_alloc();
@@ -51,17 +51,17 @@ inline static void SystemFree(void* ptr, size_t kpage)
 #ifdef _WIN32
 	VirtualFree(ptr, 0, MEM_RELEASE);
 #else
-	// LinuxÏÂÊ¹ÓÃsbrk unmmapµÈ
+	// Linuxä¸‹ä½¿ç”¨sbrk unmmapç­‰
 #endif
 }
 
-// È¡³ö½ÚµãÊ×²¿Ò»¸öÖ¸ÕëµÄ´óĞ¡
+// å–å‡ºèŠ‚ç‚¹é¦–éƒ¨ä¸€ä¸ªæŒ‡é’ˆçš„å¤§å°
 static void*& NextObj(void* obj)
 {
 	return *(void**)obj;
 }
 
-// ¹ÜÀíĞ¡¶ÔÏóµÄ×ÔÓÉÁ´±í
+// ç®¡ç†å°å¯¹è±¡çš„è‡ªç”±é“¾è¡¨
 class FreeList
 {
 public:
@@ -69,7 +69,7 @@ public:
 	{
 		assert(obj);
 
-		// Í·²å
+		// å¤´æ’
 		NextObj(obj) = _freelist;
 		_freelist = obj;
 		++_size;
@@ -87,7 +87,7 @@ public:
 	{
 		assert(_freelist);
 
-		// Í·É¾
+		// å¤´åˆ 
 		void* obj = _freelist;
 		_freelist = NextObj(obj);
 		--_size;
@@ -127,21 +127,21 @@ public:
 	}
 
 private:
-	void* _freelist = nullptr;	// ×ÔÓÉÁ´±íÍ·½Úµã
-	size_t _maxSize = 1;		// thread cacheÒ»´ÎĞÔ×î¶àÏò central cacheÉêÇë¶àÉÙÄÚ´æ¶ÔÏó
-	size_t _size = 0;			// ×ÔÓÉÁ´±íÖĞ¹ÒÓĞ¶àÉÙÄÚ´æ¶ÔÏó
+	void* _freelist = nullptr;	// è‡ªç”±é“¾è¡¨å¤´èŠ‚ç‚¹
+	size_t _maxSize = 1;		// thread cacheä¸€æ¬¡æ€§æœ€å¤šå‘ central cacheç”³è¯·å¤šå°‘å†…å­˜å¯¹è±¡
+	size_t _size = 0;			// è‡ªç”±é“¾è¡¨ä¸­æŒ‚æœ‰å¤šå°‘å†…å­˜å¯¹è±¡
 };
 
-// ¹ÜÀí¶ÔÆëºÍÓ³ÉäµÈ¹ØÏµ
+// ç®¡ç†å¯¹é½å’Œæ˜ å°„ç­‰å…³ç³»
 class SizeClass
 {
 public:
-	/* ÕûÌå¿ØÖÆÔÚ×î¶à10%×óÓÒµÄÄÚËéÆ¬ÀË·Ñ
-	 [1,128]				8byte¶ÔÆë		freelist[0,16)
-	 [128+1,1024]			16byte¶ÔÆë		freelist[16,72)
-	 [1024+1,8*1024]		128byte¶ÔÆë		freelist[72,128)
-	 [8*1024+1,64*1024]		1024byte¶ÔÆë	freelist[128,184)
-	 [64*1024+1,256*1024]	8*1024byte¶ÔÆë	freelist[184,208)*/
+	/* æ•´ä½“æ§åˆ¶åœ¨æœ€å¤š10%å·¦å³çš„å†…ç¢ç‰‡æµªè´¹
+	 [1,128]				8byteå¯¹é½		freelist[0,16)
+	 [128+1,1024]			16byteå¯¹é½		freelist[16,72)
+	 [1024+1,8*1024]		128byteå¯¹é½		freelist[72,128)
+	 [8*1024+1,64*1024]		1024byteå¯¹é½	freelist[128,184)
+	 [64*1024+1,256*1024]	8*1024byteå¯¹é½	freelist[184,208)*/
 
 	//static size_t _RoundUp(size_t bytes, size_t alignNum)
 	//{
@@ -162,7 +162,7 @@ public:
 		return ((bytes + alignNum - 1) & ~(alignNum - 1));
 	}
 
-	// ¼ÆËã·ÖÅä¿Õ¼ä´óĞ¡
+	// è®¡ç®—åˆ†é…ç©ºé—´å¤§å°
 	static inline size_t AlignUp(size_t bytes)
 	{
 		if(bytes <= 128)
@@ -208,11 +208,11 @@ public:
 		return ((bytes + (static_cast<unsigned long long>(1) << align_shift) - 1) >> align_shift) - 1;
 	}
 
-	// ¼ÆËãÓ³ÉäµÄÄÄÒ»¸ö×ÔÓÉÁ´±íÍ°
+	// è®¡ç®—æ˜ å°„çš„å“ªä¸€ä¸ªè‡ªç”±é“¾è¡¨æ¡¶
 	static inline size_t Index(size_t bytes)
 	{
 		assert(bytes <= MAX_BYTES);
-		// Ã¿¸öÇø¼äÓĞ¶àÉÙ¸ö×ÔÓÉÁ´±í
+		// æ¯ä¸ªåŒºé—´æœ‰å¤šå°‘ä¸ªè‡ªç”±é“¾è¡¨
 		static int group_array[4] = { 16, 56, 56, 56 };
 		if (bytes <= 128) {
 			return _Index(bytes, 3);
@@ -240,9 +240,9 @@ public:
 	static size_t NumMoveSize(size_t size)
 	{
 		assert(size > 0);
-		// [2, 512]£¬Ò»´ÎÅúÁ¿ÒÆ¶¯¶àÉÙ¸ö¶ÔÏóµÄ(ÂıÆô¶¯)ÉÏÏŞÖµ
-		// Ğ¡¶ÔÏóÒ»´ÎÅúÁ¿ÉÏÏŞ¸ß
-		// ´ó¶ÔÏóÒ»´ÎÅúÁ¿ÉÏÏŞµÍ
+		// [2, 512]ï¼Œä¸€æ¬¡æ‰¹é‡ç§»åŠ¨å¤šå°‘ä¸ªå¯¹è±¡çš„(æ…¢å¯åŠ¨)ä¸Šé™å€¼
+		// å°å¯¹è±¡ä¸€æ¬¡æ‰¹é‡ä¸Šé™é«˜
+		// å¤§å¯¹è±¡ä¸€æ¬¡æ‰¹é‡ä¸Šé™ä½
 		size_t num = MAX_BYTES / size;
 		if (num < 2)
 			num = 2;
@@ -251,7 +251,7 @@ public:
 		return num;
 	}
 
-	// ¼ÆËãÒ»´ÎÉêÇë¶àÉÙÒ³
+	// è®¡ç®—ä¸€æ¬¡ç”³è¯·å¤šå°‘é¡µ
 	static size_t NumMovePage(size_t size)
 	{
 		size_t num = NumMoveSize(size);
@@ -266,17 +266,17 @@ public:
 
 struct Span
 {
-	PAGE_ID _pageId = 0;		// ´ó¿éÄÚ´æÆğÊ¼Ò³ºÅ
-	size_t _n = 0;				// Ò³µÄÊıÁ¿
+	PAGE_ID _pageId = 0;		// å¤§å—å†…å­˜èµ·å§‹é¡µå·
+	size_t _n = 0;				// é¡µçš„æ•°é‡
 
-	Span* _prev = nullptr;		// Ë«ÏòÁ´±í½á¹¹
+	Span* _prev = nullptr;		// åŒå‘é“¾è¡¨ç»“æ„
 	Span* _next = nullptr;
 
-	size_t _objSize = 0;		// ÇĞºÃµÄĞ¡¶ÔÏóµÄ´óĞ¡
-	size_t _useCount = 0;		// ÇĞºÃµÄĞ¡ÄÚ´æ¿é£¬±»·ÖÅä¸øthread cacheµÄÊıÁ¿
-	void* _freeList = nullptr;	// ¹ÜÀíÇĞºÃµÄĞ¡ÄÚ´æ¿éµÄ×ÔÓÉÁ´±í
+	size_t _objSize = 0;		// åˆ‡å¥½çš„å°å¯¹è±¡çš„å¤§å°
+	size_t _useCount = 0;		// åˆ‡å¥½çš„å°å†…å­˜å—ï¼Œè¢«åˆ†é…ç»™thread cacheçš„æ•°é‡
+	void* _freeList = nullptr;	// ç®¡ç†åˆ‡å¥½çš„å°å†…å­˜å—çš„è‡ªç”±é“¾è¡¨
 
-	bool _isUse = false;		// ÊÇ·ñÔÚ±»Ê¹ÓÃ
+	bool _isUse = false;		// æ˜¯å¦åœ¨è¢«ä½¿ç”¨
 };
 
 class spanList
@@ -341,5 +341,5 @@ public:
 private:
 	Span* _head;
 public:
-	std::mutex _mtx; // Í°Ëø
+	std::mutex _mtx; // æ¡¶é”
 };

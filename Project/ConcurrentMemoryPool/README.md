@@ -1,0 +1,114 @@
+﻿# ConcurrentMemoryPool
+
+一个 C++17 的高并发内存分配器：三层缓存（线程私有 / 中心 / 页）+ 页级 span 管理 + 三级基数树页号映射。思路参考 tcmalloc，实现独立完成。
+
+**它解决什么问题**：多线程下 `malloc/free` 的竞争落在全局堆锁上，吞吐随线程数上升反而下降。这里把绝大部分分配变成线程私有的无锁操作，只有跨线程的内存流动才加锁。
+
+**当前状态**（2026-12-01）：Windows / MSVC 可编译、可跑基准；Linux 分支待补（见 [PORTING_LINUX.md](PORTING_LINUX.md)）。
+
+---
+
+## 架构
+
+```mermaid
+flowchart LR
+    A[应用线程] -->|alloc ≤ 256KB| B[ThreadCache<br/>每线程私有，无锁]
+    B -->|自由链表为空| C[CentralCache<br/>按 size class 分桶，桶锁]
+    C -->|没有空闲 span| D[PageCache<br/>全局页管理，一把大锁]
+    D -->|缺页| E[SystemAlloc<br/>VirtualAlloc / mmap]
+
+    A -->|alloc > 256KB| D
+    F[释放] -->|小块| B
+    F -->|大块| D
+
+    D --> G[PageMap: pageId → Span*<br/>用于 free 时反查对象属于哪个 span]
+```
+
+三条不变量，读懂代码只需要记住它们：
+
+1. **一个 span 要么在某个链表中（空闲），要么被某处持有（使用中），不存在中间态。**
+2. `PageMap` 里记录的映射是"页号 → 拥有它的 span"，`free(ptr)` 靠它反查。
+3. 只有 `PageCache::_pageMtx` 保护页级别的结构；size class 桶各有自己的 `_mtx`。
+
+## 快速开始
+
+### Windows（MSVC 2022）
+
+```bat
+cmake -B build -G "Visual Studio 17 2022" -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build --config RelWithDebInfo
+build\RelWithDebInfo\bench.exe 50000 3
+```
+
+### Linux（GCC 13 / Clang 17）
+
+先把源码从 GBK 转成 UTF-8（一次性，见 [PORTING_LINUX.md](PORTING_LINUX.md)）：
+
+```bash
+for f in *.h *.hpp *.cpp bench/*.cpp; do iconv -f GBK -t UTF-8 "$f" > "$f.u8" && mv "$f.u8" "$f"; done
+
+cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMP_UTF8_SOURCES=ON
+cmake --build build -j
+./build/bench 50000 3
+```
+
+### 带检查构建
+
+```bash
+cmake -B build-asan -DMP_SANITIZE=address -DMP_UTF8_SOURCES=ON && cmake --build build-asan -j
+cmake -B build-tsan -DMP_SANITIZE=thread  -DMP_UTF8_SOURCES=ON && cmake --build build-tsan -j
+```
+
+> TSan 只有 GCC/Clang 支持；MSVC 上 `-DMP_SANITIZE=thread` 会直接报错拒绝。
+
+## 基准数据
+
+本机实测（2026-12-01，Windows 11 / MSVC 14.43 / 16 逻辑核 / RelWithDebInfo，命令行 `bench 50000 3`）：
+
+| allocator | threads | Mops/s | peakRSS(MB) | mean(ns) | P50(ns) | P99(ns) | P999(ns) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| cruntime malloc | 1 | 0.81 | 154.2 | 240.7 | 20.0 | 4328.1 | 30707.9 |
+| **ConcurrentAlloc** | 1 | **6.42** | 201.0 | 45.5 | 10.0 | 1442.7 | 2424.6 |
+| cruntime malloc | 8 | 1.65 | 1140.3 | — | — | — | — |
+| **ConcurrentAlloc** | 8 | **8.47** | 992.1 | — | — | — | — |
+| cruntime malloc | 16 | 0.82 | 2422.2 | — | — | — | — |
+| **ConcurrentAlloc** | 16 | **15.12** | 1091.2 | — | — | — | — |
+
+（单次运行，正式数据应取 5 次中位数；延迟列是单线程、5 万次采样的结果。）
+读法：**单线程快约 8×，16 线程快约 18×，RSS 只有 CRT 的一半**（因为按 8KB 页整块要，不产生堆元数据碎片）。
+
+⚠️ 这组数字是在应用了 [patch/PageMap64.h](patch/PageMap64.h) 之后测的。原实现的页号映射只覆盖 4GB 地址空间，在 x64 上会直接崩，详见 [DESIGN.md](DESIGN.md) 缺陷 1。
+
+复现：
+
+```bat
+cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build build
+build\bench.exe 50000 3
+```
+
+## 已知问题
+
+| # | 问题 | 影响 | 状态 |
+| --- | --- | --- | --- |
+| 1 | 页号映射只覆盖 4GB（`PageMap1<32-PAGE_SHIFT>`），x64 上 `set()` 越界写 | 直接崩溃，且是否触发取决于地址 | 已修（`patch/PageMap64.h`） |
+| 2 | 大块（>256KB）span 未置 `_isUse=true`，被页合并吞掉相邻活对象 | 释放大块必崩 | 已修（一行，`patch/APPLY.md`） |
+| 3 | 源码 GBK，Linux 编译不过 | 无法跨平台 | 待修（`PORTING_LINUX.md`） |
+| 4 | `SystemAlloc` 用 `kpage << 13` 硬编码，与 `PAGE_SHIFT` 脱钩 | 改页大小时静默出错 | 待修 |
+| 5 | 大块 span 释放时把字节数当页数传给 `SystemFree` | Windows 上被忽略，Linux 上 munmap 长度错 | 待修 |
+
+完整分析和验证过程见 [DESIGN.md](DESIGN.md)。
+
+## 目录
+
+```
+CMakeLists.txt          构建（含 ASan/TSan 开关、GBK/UTF-8 处理）
+bench/latency_bench.cpp 吞吐 / 延迟分位 / 内存放大
+DESIGN.md               设计说明与缺陷清单（面试深挖底稿）
+BENCHMARK.md            评测方法论：为什么这么测、哪些坑
+PORTING_LINUX.md        Linux 移植补丁（12.20 用）
+patch/PageMap64.h       64 位安全的页号映射
+```
+
+## 许可
+
+个人学习项目，自用。

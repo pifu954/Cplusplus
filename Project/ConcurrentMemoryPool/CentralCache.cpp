@@ -5,7 +5,7 @@ CentralCache CentralCache::_sInst;
 
 Span* CentralCache::GetOneSpan(spanList& list, size_t size)
 {
-	// ²éÕÒµ±Ç°spanListÖÐÊÇ·ñÓÐÎ´·ÖÅä¶ÔÏóµÄSpan
+	// æŸ¥æ‰¾å½“å‰spanListä¸­æ˜¯å¦æœ‰æœªåˆ†é…å¯¹è±¡çš„Span
 	Span* it = list.Begin();
 	while (it != list.End())
 	{
@@ -14,23 +14,23 @@ Span* CentralCache::GetOneSpan(spanList& list, size_t size)
 		else
 			it = it->_next;
 	}
-	// ÏÈ°Ñcentral cacheµÄÍ°Ëø½âµô£¬ÕâÑùÈç¹ûÆäËûÏß³ÌÊÍ·ÅÄÚ´æ¶ÔÏó»ØÀ´£¬²»»á×èÈû
+	// å…ˆæŠŠcentral cacheçš„æ¡¶é”è§£æŽ‰ï¼Œè¿™æ ·å¦‚æžœå…¶ä»–çº¿ç¨‹é‡Šæ”¾å†…å­˜å¯¹è±¡å›žæ¥ï¼Œä¸ä¼šé˜»å¡ž
 	list._mtx.unlock();
 
-	// ×ßµ½ÕâÀïËµÃ»ÓÐ¿ÕÏÐspanÁË£¬Ö»ÄÜÕÒpage cacheÒª
-	// Ê¹ÓÃÍ°Ëø»áÔÚ±éÀúÊ±Æµ·±Ë¯Ãß»½ÐÑ£¬Ó°ÏìÐ§ÂÊ
+	// èµ°åˆ°è¿™é‡Œè¯´æ²¡æœ‰ç©ºé—²spanäº†ï¼Œåªèƒ½æ‰¾page cacheè¦
+	// ä½¿ç”¨æ¡¶é”ä¼šåœ¨éåŽ†æ—¶é¢‘ç¹ç¡çœ å”¤é†’ï¼Œå½±å“æ•ˆçŽ‡
 	PageCache::GetInstance()->_pageMtx.lock();
 	Span* span = PageCache::GetInstance()->NewSpan(SizeClass::NumMovePage(size));
 	span->_isUse = true;
 	span->_objSize = size;
 	PageCache::GetInstance()->_pageMtx.unlock();
 
-	// ¼ÆËãspanµÄ´ó¿éÄÚ´æµÄÆðÊ¼µØÖ·ºÍ´ó¿éÄÚ´æ×Ö½ÚÊý
+	// è®¡ç®—spançš„å¤§å—å†…å­˜çš„èµ·å§‹åœ°å€å’Œå¤§å—å†…å­˜å­—èŠ‚æ•°
 	char* start = (char*)(span->_pageId << PAGE_SHIFT);
 	size_t bytes = span->_n << PAGE_SHIFT;
 	char* end = start + bytes;
 
-	// °Ñ´ó¿éÄÚ´æÇÐ³É×ÔÓÉÁ´±íÁ´½ÓÆðÀ´
+	// æŠŠå¤§å—å†…å­˜åˆ‡æˆè‡ªç”±é“¾è¡¨é“¾æŽ¥èµ·æ¥
 	span->_freeList = start;
 	start += size;
 	void* tail = span->_freeList;
@@ -44,7 +44,7 @@ Span* CentralCache::GetOneSpan(spanList& list, size_t size)
 
 	NextObj(tail) = nullptr;
 
-	// ÇÐºÃspanÒÔºó£¬ÐèÒª°Ñspan¹Òµ½Í°ÀïÃæÈ¥µÄÊ±ºò£¬ÔÙ¼ÓËø
+	// åˆ‡å¥½spanä»¥åŽï¼Œéœ€è¦æŠŠspanæŒ‚åˆ°æ¡¶é‡Œé¢åŽ»çš„æ—¶å€™ï¼Œå†åŠ é”
 	list._mtx.lock();
 	list.PushFront(span);
 
@@ -60,7 +60,7 @@ size_t CentralCache::FetchRangeObj(void*& start, void*& end, size_t batchNum, si
 	assert(span);
 	assert(span->_freeList);
 
-	// ´ÓspanÖÐ»ñÈ¡batchNum¸ö¶ÔÏó£¬Èç¹û²»¹»£¬ÔòÈ«²¿ÄÃÈ¡
+	// ä»Žspanä¸­èŽ·å–batchNumä¸ªå¯¹è±¡ï¼Œå¦‚æžœä¸å¤Ÿï¼Œåˆ™å…¨éƒ¨æ‹¿å–
 	start = span->_freeList;
 	end = start;
 	size_t actualNum = 1;
@@ -90,8 +90,8 @@ void CentralCache::ReleaseListToSpans(void* start, size_t size)
 		span->_freeList = start;
 		span->_useCount--;
 
-		// _uneCountÎª0ËµÃ÷spanµÄÇÐ·Ö³öÈ¥µÄËùÓÐÐ¡¿éÄÚ´æ¶¼¹é»¹»ØÀ´ÁË
-		// Õâ¸öspan¾Í¿ÉÒÔÔÙ»ØÊÕ¸øpage cache£¬page cache¿ÉÒÔÔÙ³¢ÊÔÈ¥×öÇ°ºóÒ³µÄºÏ²¢
+		// _uneCountä¸º0è¯´æ˜Žspançš„åˆ‡åˆ†å‡ºåŽ»çš„æ‰€æœ‰å°å—å†…å­˜éƒ½å½’è¿˜å›žæ¥äº†
+		// è¿™ä¸ªspanå°±å¯ä»¥å†å›žæ”¶ç»™page cacheï¼Œpage cacheå¯ä»¥å†å°è¯•åŽ»åšå‰åŽé¡µçš„åˆå¹¶
 		if (span->_useCount == 0)
 		{
 			_spanLists[index].Erase(span);
@@ -99,8 +99,8 @@ void CentralCache::ReleaseListToSpans(void* start, size_t size)
 			span->_prev = nullptr;
 			span->_next = nullptr;
 
-			// ÊÍ·Åspan¸øpage cacheÊ±£¬Ê¹ÓÃpage cacheµÄËø¾Í¿ÉÒÔÁË
-			// ÕâÊ±°ÑÍ°Ëø½âµô£¬ÈÃ±ðµÄÏß³Ì¿ÉÒÔÊ¹ÓÃÍ°£¬ÌáÉýÐ§ÂÊ
+			// é‡Šæ”¾spanç»™page cacheæ—¶ï¼Œä½¿ç”¨page cacheçš„é”å°±å¯ä»¥äº†
+			// è¿™æ—¶æŠŠæ¡¶é”è§£æŽ‰ï¼Œè®©åˆ«çš„çº¿ç¨‹å¯ä»¥ä½¿ç”¨æ¡¶ï¼Œæå‡æ•ˆçŽ‡
 			_spanLists[index]._mtx.unlock();
 
 			PageCache::GetInstance()->_pageMtx.lock();

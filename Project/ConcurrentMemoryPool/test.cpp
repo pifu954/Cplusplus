@@ -16,9 +16,9 @@
 //
 //void TestObjectPool()
 //{
-//	// ÉêÇëÊÍ·ÅµÄÂÖ´Î
+//	// ç”³è¯·é‡Šæ”¾çš„è½®æ¬¡
 //	const size_t Rounds = 5;
-//	// Ã¿ÂÖÉêÇëÊÍ·Å¶àÉÙ´Î
+//	// æ¯è½®ç”³è¯·é‡Šæ”¾å¤šå°‘æ¬¡
 //	const size_t N = 1000000;
 //	size_t begin1 = clock();
 //	std::vector<TreeNode*> v1;

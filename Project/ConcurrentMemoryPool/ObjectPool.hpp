@@ -2,7 +2,7 @@
 
 #include "Common.h"
 
-// �����ڴ��
+// 定长内存池
 template<class T>
 class ObjectPool
 {
@@ -16,7 +16,7 @@ public:
 	T* New()
 	{
 		T* obj = nullptr;
-		// ������������ж���ֱ��ȡһ��
+		// 如果自由链表有对象，直接取一个
 		if (_freeList)
 		{
 			obj = (T*)_freeList;
@@ -39,16 +39,16 @@ public:
 			_remainBytes -= objsize;
 		}
 
-		// ��ʽʹ�ö�λnew����T�Ĺ��캯����ʼ��
+		// 显式使用定位new调用T的构造函数初始化
 		new(obj)T;
 		return obj;
 	}
 
 	void Delete(T* obj)
 	{
-		// ��ʽ���õ�T������������������
+		// 显式调用的T的析构函数进行清理
 		obj->~T();
-		// ͷ�嵽��������
+		// 头插到自由链表
 		*((void**)obj) = _freeList;
 		_freeList = obj;
 	}
@@ -57,7 +57,7 @@ public:
 	{}
 
 private:
-	char* _memory;			// ָ������Ĵ���ڴ�ռ��ָ��
-	size_t _remainBytes;	// ���������ڴ�ռ��ʣ���ֽ���
-	void* _freeList;		// �黹�ڴ���������ӵ�����������ͷָ��
+	char* _memory;			// 指向申请的大块内存空间的指针
+	size_t _remainBytes;	// 所申请大块内存空间的剩余字节数
+	void* _freeList;		// 归还内存过程中链接的自由链表的头指针
 };

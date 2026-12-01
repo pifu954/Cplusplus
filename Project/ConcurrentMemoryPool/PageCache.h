@@ -3,6 +3,7 @@
 #include "Common.h"
 #include "ObjectPool.hpp"
 #include "PageMap.h"
+#include "PageMap64.h"
 
 class PageCache
 {
@@ -14,10 +15,10 @@ public:
 
 	Span* NewSpan(size_t k);
 
-	// »ñÈ¡´Ó¶ÔÏóµ½spanµÄÓ³Éä
+	// è·å–ä»å¯¹è±¡åˆ°spançš„æ˜ å°„
 	Span* MapObjectToSpan(void* obj);
 
-	// ÊÍ·Å¿ÕÏĞspan»Øµ½Pagecache£¬²¢ºÏ²¢ÏàÁÚµÄspan
+	// é‡Šæ”¾ç©ºé—²spanå›åˆ°Pagecacheï¼Œå¹¶åˆå¹¶ç›¸é‚»çš„span
 	void ReleaseSpanToPageCache(Span* span);
 
 private:
@@ -27,11 +28,11 @@ private:
 
 	static PageCache _sInst;
 	spanList _spanLists[NPAGES];
-	ObjectPool<Span> _spanPool; // Ìæ»»newºÍdelete
+	ObjectPool<Span> _spanPool; // æ›¿æ¢newå’Œdelete
 
 	// std::unordered_map<PAGE_ID, Span*> _idSpanMap;
 	// std::map<PAGE_ID, Span*> _idSpanMap;
-	TCMalloc_PageMap1<32 - PAGE_SHIFT> _idSpanMap;
+	PageMap64 _idSpanMap;   // åŸ PageMap1 åªè¦†ç›– 4GB åœ°å€ç©ºé—´ï¼Œè§ DESIGN.md ç¼ºé™· 1
 
 public:
 	std::mutex _pageMtx;

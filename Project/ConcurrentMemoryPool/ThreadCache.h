@@ -5,19 +5,19 @@
 class ThreadCache
 {
 public:
-	// ÉêÇëºÍÊÍ·ÅÄÚ´æ¿Õ¼ä
+	// ç”³è¯·å’Œé‡Šæ”¾å†…å­˜ç©ºé—´
 	void* Allocate(size_t size);
 	void DeAllocate(void* ptr, size_t size);
 
-	// ´ÓÖĞĞÄ»º´æ»ñÈ¡¶ÔÏó
+	// ä»ä¸­å¿ƒç¼“å­˜è·å–å¯¹è±¡
 	void* FetchFromCentralCache(size_t index, size_t size);
 
-	// ÊÍ·Å¶ÔÏóÊ±£¬Á´±í¹ı³¤Ê±£¬»ØÊÕÄÚ´æ»Øµ½ÖĞĞÄ»º´æ
+	// é‡Šæ”¾å¯¹è±¡æ—¶ï¼Œé“¾è¡¨è¿‡é•¿æ—¶ï¼Œå›æ”¶å†…å­˜å›åˆ°ä¸­å¿ƒç¼“å­˜
 	void ListTooLong(FreeList& list, size_t size);
 
 private:
 	FreeList _freeLists[NFREELISTS];
 };
 
-// Thread Local Storage£¨Ïß³Ì¾Ö²¿´æ´¢£©TLS
+// Thread Local Storageï¼ˆçº¿ç¨‹å±€éƒ¨å­˜å‚¨ï¼‰TLS
 static _declspec(thread) ThreadCache* TLS_ThreadCache = nullptr;

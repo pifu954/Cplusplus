@@ -5,7 +5,7 @@ PageCache PageCache::_sInst;
 Span* PageCache::NewSpan(size_t k)
 {
 	assert(k > 0);
-	// ´óÓÚ128 pageµÄÖ±½ÓÏò¶ÑÉêÇë
+	// å¤§äº128 pageçš„ç›´æ¥å‘å †ç”³è¯·
 	if (k > NPAGES - 1)
 	{
 		void* ptr = SystemAlloc(k);
@@ -21,7 +21,7 @@ Span* PageCache::NewSpan(size_t k)
 		return span;
 	}
 
-	// ¼ì²éµÚk¸öÍ°ÀïÃæÓĞÃ»ÓĞspan£¬ÓĞµÄ»°Ö±½Ó·µ»ØÒ»¸ö
+	// æ£€æŸ¥ç¬¬kä¸ªæ¡¶é‡Œé¢æœ‰æ²¡æœ‰spanï¼Œæœ‰çš„è¯ç›´æ¥è¿”å›ä¸€ä¸ª
 	if (!_spanLists[k].Empty())
 	{
 		Span* kspan = _spanLists[k].PopFront();
@@ -35,7 +35,7 @@ Span* PageCache::NewSpan(size_t k)
 		return kspan;
 	}
 
-	// ¼ì²éÒ»ÏÂºóÃæµÄÍ°ÀïÃæÓĞÃ»ÓĞspan£¬Èç¹ûÓĞ¿ÉÒÔ°ÑËûËü½øĞĞÇĞ·Ö
+	// æ£€æŸ¥ä¸€ä¸‹åé¢çš„æ¡¶é‡Œé¢æœ‰æ²¡æœ‰spanï¼Œå¦‚æœæœ‰å¯ä»¥æŠŠä»–å®ƒè¿›è¡Œåˆ‡åˆ†
 	for (size_t i = k + 1; i < NPAGES; ++i)
 	{
 		if (!_spanLists[i].Empty())
@@ -43,9 +43,9 @@ Span* PageCache::NewSpan(size_t k)
 			Span* nspan = _spanLists[i].PopFront();
 			Span* kspan = new Span;
 
-			// ÔÚnSpanµÄÍ·²¿ÇĞÒ»¸ökÒ³ÏÂÀ´
-			// kÒ³span·µ»Ø
-			// nSpanÔÙ¹Òµ½¶ÔÓ¦Ó³ÉäµÄÎ»ÖÃ
+			// åœ¨nSpançš„å¤´éƒ¨åˆ‡ä¸€ä¸ªké¡µä¸‹æ¥
+			// ké¡µspanè¿”å›
+			// nSpanå†æŒ‚åˆ°å¯¹åº”æ˜ å°„çš„ä½ç½®
 			kspan->_pageId = nspan->_pageId;
 			kspan->_n = k;
 
@@ -54,14 +54,14 @@ Span* PageCache::NewSpan(size_t k)
 
 			_spanLists[nspan->_n].PushFront(nspan);
 
-			// ´æ´¢nSpanµÄÊ×Î»Ò³ºÅ¸únSpanÓ³Éä
-			// ·½±ãpage cache»ØÊÕÄÚ´æÊ±½øĞĞµÄºÏ²¢²éÕÒ
+			// å­˜å‚¨nSpançš„é¦–ä½é¡µå·è·ŸnSpanæ˜ å°„
+			// æ–¹ä¾¿page cacheå›æ”¶å†…å­˜æ—¶è¿›è¡Œçš„åˆå¹¶æŸ¥æ‰¾
 			/*_idSpanMap[nspan->_pageId] = nspan;
 			_idSpanMap[nspan->_pageId + nspan->_n - 1] = nspan;*/
 			_idSpanMap.set(nspan->_pageId, nspan);
 			_idSpanMap.set(nspan->_pageId + nspan->_n - 1, nspan);
 
-			// ½¨Á¢idºÍspanµÄÓ³Éä£¬·½±ãcentral cache»ØÊÕĞ¡¿éÄÚ´æÊ±£¬²éÕÒ¶ÔÓ¦µÄspan
+			// å»ºç«‹idå’Œspançš„æ˜ å°„ï¼Œæ–¹ä¾¿central cacheå›æ”¶å°å—å†…å­˜æ—¶ï¼ŒæŸ¥æ‰¾å¯¹åº”çš„span
 			for (PAGE_ID i = 0; i < kspan->_n; i++)
 			{
 				// _idSpanMap[kspan->_pageId + i] = kspan;
@@ -72,8 +72,8 @@ Span* PageCache::NewSpan(size_t k)
 		}
 	}
 
-	// ×ßµ½Õâ¸öÎ»ÖÃ¾ÍËµÃ÷ºóÃæÃ»ÓĞ´óÒ³µÄspanÁË
-	// ÕâÊ±¾ÍÈ¥ÕÒ¶ÑÒªÒ»¸ö128Ò³µÄspan
+	// èµ°åˆ°è¿™ä¸ªä½ç½®å°±è¯´æ˜åé¢æ²¡æœ‰å¤§é¡µçš„spanäº†
+	// è¿™æ—¶å°±å»æ‰¾å †è¦ä¸€ä¸ª128é¡µçš„span
 	// Span* maxSpan = new Span;
 	Span* maxSpan = _spanPool.New();
 	void* ptr = SystemAlloc(NPAGES - 1);
@@ -107,7 +107,7 @@ Span* PageCache::MapObjectToSpan(void* obj)
 
 void PageCache::ReleaseSpanToPageCache(Span* span)
 {
-	// ´óÓÚ128 pageµÄÖ±½Ó»¹¸ø¶Ñ
+	// å¤§äº128 pageçš„ç›´æ¥è¿˜ç»™å †
 	if (span->_n > NPAGES - 1)
 	{
 		size_t size = span->_objSize;
@@ -119,12 +119,12 @@ void PageCache::ReleaseSpanToPageCache(Span* span)
 		return;
 	}
 		
-	// ÏòÇ°ºÏ²¢
+	// å‘å‰åˆå¹¶
 	while (1)
 	{
 		PAGE_ID prevId = span->_pageId - 1;
 		//auto ret = _idSpanMap.find(prevId);
-		//// Ç°ÃæµÄÒ³ºÅÃ»ÓĞ£¬Í£Ö¹ºÏ²¢
+		//// å‰é¢çš„é¡µå·æ²¡æœ‰ï¼Œåœæ­¢åˆå¹¶
 		//if (ret == _idSpanMap.end())
 		//{
 		//	break;
@@ -135,14 +135,14 @@ void PageCache::ReleaseSpanToPageCache(Span* span)
 			break;
 		}
 
-		// Ç°ÃæÏàÁÚÒ³µÄspanÔÚÊ¹ÓÃ£¬Í£Ö¹ºÏ²¢
+		// å‰é¢ç›¸é‚»é¡µçš„spanåœ¨ä½¿ç”¨ï¼Œåœæ­¢åˆå¹¶
 		Span* prevSpan = ret;
 		if (prevSpan->_isUse == true)
 		{
 			break;
 		}
 
-		// ºÏ²¢³ö³¬¹ı128Ò³µÄspanÃ»°ì·¨¹ÜÀí£¬Í£Ö¹ºÏ²¢
+		// åˆå¹¶å‡ºè¶…è¿‡128é¡µçš„spanæ²¡åŠæ³•ç®¡ç†ï¼Œåœæ­¢åˆå¹¶
 		if (span->_n + prevSpan->_n > NPAGES - 1)
 		{
 			break;
@@ -155,7 +155,7 @@ void PageCache::ReleaseSpanToPageCache(Span* span)
 		_spanPool.Delete(prevSpan);
 	}
 
-	// ÏòºóºÏ²¢
+	// å‘ååˆå¹¶
 	while (1)
 	{
 		PAGE_ID nextId = span->_pageId + span->_n;

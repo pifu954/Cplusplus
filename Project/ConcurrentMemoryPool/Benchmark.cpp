@@ -1,7 +1,7 @@
 #include "ConcurrentAlloc.h"
 
-// ntimes Ò»ÂÖÉêÇëºÍÊÍ·ÅÄÚ´æµÄ´ÎÊı
-// rounds ÂÖ´Î
+// ntimes ä¸€è½®ç”³è¯·å’Œé‡Šæ”¾å†…å­˜çš„æ¬¡æ•°
+// rounds è½®æ¬¡
 void BenchmarkMalloc(size_t ntimes, size_t nworks, size_t rounds)
 {
 	std::vector<std::thread> vthread(nworks);
@@ -43,18 +43,18 @@ void BenchmarkMalloc(size_t ntimes, size_t nworks, size_t rounds)
 		t.join();
 	}
 
-	printf("%zu¸öÏß³Ì²¢·¢Ö´ĞĞ%zuÂÖ´Î£¬Ã¿ÂÖ´Îmalloc %zu´Î: »¨·Ñ£º%u ms\n",
+	printf("%zuä¸ªçº¿ç¨‹å¹¶å‘æ‰§è¡Œ%zuè½®æ¬¡ï¼Œæ¯è½®æ¬¡malloc %zuæ¬¡: èŠ±è´¹ï¼š%u ms\n",
 		nworks, rounds, ntimes, malloc_costtime.load());
 
-	printf("%zu¸öÏß³Ì²¢·¢Ö´ĞĞ%zuÂÖ´Î£¬Ã¿ÂÖ´Îfree %zu´Î: »¨·Ñ£º%u ms\n",
+	printf("%zuä¸ªçº¿ç¨‹å¹¶å‘æ‰§è¡Œ%zuè½®æ¬¡ï¼Œæ¯è½®æ¬¡free %zuæ¬¡: èŠ±è´¹ï¼š%u ms\n",
 		nworks, rounds, ntimes, free_costtime.load());
 
-	printf("%zu¸öÏß³Ì²¢·¢malloc&free %zu´Î£¬×Ü¼Æ»¨·Ñ£º%u ms\n",
+	printf("%zuä¸ªçº¿ç¨‹å¹¶å‘malloc&free %zuæ¬¡ï¼Œæ€»è®¡èŠ±è´¹ï¼š%u ms\n",
 		nworks, nworks * rounds * ntimes, malloc_costtime.load() + free_costtime.load());
 }
 
 
-// µ¥ÂÖ´ÎÉêÇëÊÍ·Å´ÎÊı Ïß³ÌÊı ÂÖ´Î
+// å•è½®æ¬¡ç”³è¯·é‡Šæ”¾æ¬¡æ•° çº¿ç¨‹æ•° è½®æ¬¡
 void BenchmarkConcurrentMalloc(size_t ntimes, size_t nworks, size_t rounds)
 {
 	std::vector<std::thread> vthread(nworks);
@@ -96,13 +96,13 @@ void BenchmarkConcurrentMalloc(size_t ntimes, size_t nworks, size_t rounds)
 		t.join();
 	}
 
-	printf("%zu¸öÏß³Ì²¢·¢Ö´ĞĞ%zuÂÖ´Î£¬Ã¿ÂÖ´Îconcurrent alloc %zu´Î: »¨·Ñ£º%u ms\n",
+	printf("%zuä¸ªçº¿ç¨‹å¹¶å‘æ‰§è¡Œ%zuè½®æ¬¡ï¼Œæ¯è½®æ¬¡concurrent alloc %zuæ¬¡: èŠ±è´¹ï¼š%u ms\n",
 		nworks, rounds, ntimes, malloc_costtime.load());
 
-	printf("%zu¸öÏß³Ì²¢·¢Ö´ĞĞ%zuÂÖ´Î£¬Ã¿ÂÖ´Îconcurrent dealloc %zu´Î: »¨·Ñ£º%u ms\n",
+	printf("%zuä¸ªçº¿ç¨‹å¹¶å‘æ‰§è¡Œ%zuè½®æ¬¡ï¼Œæ¯è½®æ¬¡concurrent dealloc %zuæ¬¡: èŠ±è´¹ï¼š%u ms\n",
 		nworks, rounds, ntimes, free_costtime.load());
 
-	printf("%zu¸öÏß³Ì²¢·¢concurrent alloc&dealloc %zu´Î£¬×Ü¼Æ»¨·Ñ£º%u ms\n",
+	printf("%zuä¸ªçº¿ç¨‹å¹¶å‘concurrent alloc&dealloc %zuæ¬¡ï¼Œæ€»è®¡èŠ±è´¹ï¼š%u ms\n",
 		nworks, nworks * rounds * ntimes, malloc_costtime.load() + free_costtime.load());
 }
 

@@ -3,12 +3,12 @@
 
 void* ThreadCache::FetchFromCentralCache(size_t index, size_t size)
 {
-	// Âı¿ªÊ¼·´À¡µ÷½ÚËã·¨
-	// 1¡¢×î¿ªÊ¼²»»áÒ»´ÎÏòcontrol cacheÉêÇëÌ«¶à£¬±ÜÃâÔì³ÉÀË·Ñ
-	// 2¡¢Èç¹û¶à´ÎÉêÇëÍ¬µÈÄÚ´æ´óĞ¡£¬ÄÇÃ´batchNum»á²»¶ÏÔö¼Ó£¬ÖªµÀÉÏÏŞ
-	// 3¡¢ÉêÇë×Ö½ÚÔ½´ó£¬Ò»´ÎÏòcontrol cacheÉêÇëµÄbatchNum¾ÍÔ½Ğ¡
-	// 4¡¢ÉêÇë×Ö½ÚÔ½Ğ¡£¬Ò»´ÎÏòcontrol cacheÉêÇëµÄbatchNum¾ÍÔ½´ó
-	// batchNum£ºÉêÇëĞ¡¿éÄÚ´æµÄÊıÁ¿
+	// æ…¢å¼€å§‹åé¦ˆè°ƒèŠ‚ç®—æ³•
+	// 1ã€æœ€å¼€å§‹ä¸ä¼šä¸€æ¬¡å‘control cacheç”³è¯·å¤ªå¤šï¼Œé¿å…é€ æˆæµªè´¹
+	// 2ã€å¦‚æœå¤šæ¬¡ç”³è¯·åŒç­‰å†…å­˜å¤§å°ï¼Œé‚£ä¹ˆbatchNumä¼šä¸æ–­å¢åŠ ï¼ŒçŸ¥é“ä¸Šé™
+	// 3ã€ç”³è¯·å­—èŠ‚è¶Šå¤§ï¼Œä¸€æ¬¡å‘control cacheç”³è¯·çš„batchNumå°±è¶Šå°
+	// 4ã€ç”³è¯·å­—èŠ‚è¶Šå°ï¼Œä¸€æ¬¡å‘control cacheç”³è¯·çš„batchNumå°±è¶Šå¤§
+	// batchNumï¼šç”³è¯·å°å—å†…å­˜çš„æ•°é‡
 	size_t batchNum = min(_freeLists[index].MaxSize(), SizeClass::NumMoveSize(size));
 	if (_freeLists[index].MaxSize() == batchNum)
 	{
@@ -51,11 +51,11 @@ void ThreadCache::DeAllocate(void* ptr, size_t size)
 	assert(ptr);
 	assert(size <= MAX_BYTES);
 	
-	// ÕÒÓ³ÉäµÄ×ÔÓÉÁ´±íÍ°£¬°Ñ¶ÔÏó²åÈë
+	// æ‰¾æ˜ å°„çš„è‡ªç”±é“¾è¡¨æ¡¶ï¼ŒæŠŠå¯¹è±¡æ’å…¥
 	size_t index = SizeClass::Index(size);
 	_freeLists[index].Push(ptr);
 
-	// µ±Á´±í³¤¶È´óÓÚµÈÓÚÒ»´ÎĞÔÉêÇëµÄ³¤¶ÈÊ±¾Í»¹Ò»¶Îlist¸øcentral cache
+	// å½“é“¾è¡¨é•¿åº¦å¤§äºç­‰äºä¸€æ¬¡æ€§ç”³è¯·çš„é•¿åº¦æ—¶å°±è¿˜ä¸€æ®µlistç»™central cache
 	if (_freeLists[index].Size() >= _freeLists[index].MaxSize())
 	{
 		ListTooLong(_freeLists[index], size);
