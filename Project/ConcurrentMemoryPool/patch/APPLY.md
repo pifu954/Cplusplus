@@ -1,4 +1,4 @@
-﻿# 缺陷 1 补丁：页号映射（打到仓库里，约 15 分钟）
+# 缺陷 1 补丁：页号映射（打到仓库里，约 15 分钟）
 
 > 不打这个补丁，`bench` 里 `ConcurrentAlloc` 那几行根本跑不出来——进程会在
 > `_idSpanMap.set()` 里越界写直接崩掉（`0xC0000005`）。
@@ -35,9 +35,9 @@ CMake 这边用 `-DMP_UTF8_SOURCES=ON`（默认已经是 UTF-8 就加上）。
 
 > 为什么不干脆保持 GBK？因为 12/20 上 Linux 时 GCC 只认 UTF-8，早晚要转，越早转越省事。
 
-## 第 1 步：放入 `PageMap64.h`
+## 第 1 步：确认 `PageMap64.h` 在工程根目录
 
-把 `patch/PageMap64.h` 复制到工程根目录（和 `PageMap.h` 同级）。
+`PageMap64.h` 已经在工程根目录（和 `PageMap.h` 同级），不需要再复制。
 
 ## 第 2 步：改 `PageCache.h` 两行
 

@@ -85,7 +85,7 @@ cmake -B build-tsan -DMP_SANITIZE=thread  -DMP_UTF8_SOURCES=ON && cmake --build 
 （单次运行，正式数据应取 5 次中位数；延迟列是单线程、5 万次采样的结果。）
 读法：**单线程快约 8×，16 线程快约 18×，RSS 只有 CRT 的一半**（因为按 8KB 页整块要，不产生堆元数据碎片）。
 
-⚠️ 这组数字是在应用了 [patch/PageMap64.h](patch/PageMap64.h) 之后测的。原实现的页号映射只覆盖 4GB 地址空间，在 x64 上会直接崩，详见 [DESIGN.md](DESIGN.md) 缺陷 1。
+⚠️ 这组数字是在应用了 [PageMap64.h](PageMap64.h) 之后测的。原实现的页号映射只覆盖 4GB 地址空间，在 x64 上会直接崩，详见 [DESIGN.md](DESIGN.md) 缺陷 1。
 
 复现：
 
@@ -98,7 +98,7 @@ build\bench.exe 50000 3
 
 | # | 问题 | 影响 | 状态 |
 | --- | --- | --- | --- |
-| 1 | 页号映射只覆盖 4GB（`PageMap1<32-PAGE_SHIFT>`），x64 上 `set()` 越界写 | 直接崩溃，且是否触发取决于地址 | 已修（`patch/PageMap64.h`） |
+| 1 | 页号映射只覆盖 4GB（`PageMap1<32-PAGE_SHIFT>`），x64 上 `set()` 越界写 | 直接崩溃，且是否触发取决于地址 | 已修（`PageMap64.h`） |
 | 2 | 大块（>256KB）span 未置 `_isUse=true`，被页合并吞掉相邻活对象 | 释放大块必崩 | 已修（一行，`patch/APPLY.md`） |
 | 3 | 源码 GBK，Linux 编译不过 | 无法跨平台 | 待修（`PORTING_LINUX.md`） |
 | 4 | `SystemAlloc` 用 `kpage << 13` 硬编码，与 `PAGE_SHIFT` 脱钩 | 改页大小时静默出错 | 待修 |
@@ -114,7 +114,7 @@ bench/latency_bench.cpp 吞吐 / 延迟分位 / 内存放大
 DESIGN.md               设计说明与缺陷清单（面试深挖底稿）
 BENCHMARK.md            评测方法论：为什么这么测、哪些坑
 PORTING_LINUX.md        Linux 移植补丁（12.20 用）
-patch/PageMap64.h       64 位安全的页号映射
+PageMap64.h             64 位安全的页号映射
 ```
 
 ## 许可
