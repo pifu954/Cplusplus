@@ -1,10 +1,12 @@
-﻿cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.16)
 project(ConcurrentMemoryPool LANGUAGES CXX)
 
 # ------------------------------------------------------------------ 全局设置
 # 单配置生成器（Ninja / Makefile）下如果不指定，默认构建类型是空的 → 没有优化。
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Build type" FORCE)
+elseif(CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT CMAKE_CONFIGURATION_TYPES)
+  message(WARNING "当前是 Debug 构建(-O0)：bench 的数字没有意义。请用 -DCMAKE_BUILD_TYPE=RelWithDebInfo 重新配置。")
 endif()
 
 set(CMAKE_CXX_STANDARD 17)

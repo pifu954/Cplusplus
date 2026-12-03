@@ -1,4 +1,4 @@
-﻿// latency_bench.cpp —— 分配器基准：吞吐 / 延迟分位 / 内存放大
+// latency_bench.cpp —— 分配器基准：吞吐 / 延迟分位 / 内存放大
 //
 // 设计要点见 BENCHMARK.md，这里只做三件事：
 //   1) 吞吐：Mops/s（1 op = 一次 alloc + 一次 free 配对，墙钟时间，含预热）
@@ -253,6 +253,9 @@ static double TimerFloorNs(std::size_t n)
 int main(int argc, char** argv)
 {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);   // 崩了也能看见进度
+#if defined(_WIN32)
+	SetConsoleOutputCP(CP_UTF8);   // 源码是 UTF-8，不改控制台代码页(936)会打出乱码
+#endif
 
 	std::size_t ops = (argc > 1) ? static_cast<std::size_t>(std::atoll(argv[1])) : 200000;
 	std::size_t rounds = (argc > 2) ? static_cast<std::size_t>(std::atoll(argv[2])) : 3;

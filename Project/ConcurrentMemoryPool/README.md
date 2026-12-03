@@ -1,4 +1,4 @@
-﻿# ConcurrentMemoryPool
+# ConcurrentMemoryPool
 
 一个 C++17 的高并发内存分配器：三层缓存（线程私有 / 中心 / 页）+ 页级 span 管理 + 三级基数树页号映射。思路参考 tcmalloc，实现独立完成。
 
@@ -32,13 +32,21 @@ flowchart LR
 
 ## 快速开始
 
-### Windows（MSVC 2022）
+### Windows（MSVC 2022 + Ninja）
+
+必须在 **cmd.exe** 里先初始化 MSVC 环境（PowerShell 里执行 .bat 不会保留环境变量）：
 
 ```bat
-cmake -B build -G "Visual Studio 17 2022" -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build build --config RelWithDebInfo
-build\RelWithDebInfo\bench.exe 50000 3
+call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
+cd /d <本目录>
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMP_UTF8_SOURCES=ON
+cmake --build build
+build\bench.exe 50000 3
+build\probe.exe
 ```
+
+> 不要用 `-G "Visual Studio 17 2022"`：CMake 靠 `vswhere` 找 VS，而部分机器上 VS 没在 Installer 注册，
+> 会报 `could not find any instance of Visual Studio`。Ninja + vcvars 不依赖这套注册信息。
 
 ### Linux（GCC 13 / Clang 17）
 

@@ -23,6 +23,9 @@
 int main()
 {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);
+#if defined(_WIN32)
+	SetConsoleOutputCP(CP_UTF8);
+#endif
 
 	PAGE_ID maxId = 0;
 	const unsigned long long capacity = 1ull << (32 - PAGE_SHIFT);   // 原 PageMap1 的容量
