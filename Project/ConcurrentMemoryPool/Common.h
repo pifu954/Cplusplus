@@ -46,7 +46,7 @@ inline static void* SystemAlloc(size_t kpage)
 	return ptr;
 }
 
-inline static void SystemFree(void* ptr, size_t kpage)
+inline static void SystemFree(void* ptr, [[maybe_unused]] size_t kpage)
 {
 #ifdef _WIN32
 	VirtualFree(ptr, 0, MEM_RELEASE);
@@ -234,7 +234,7 @@ public:
 		else {
 			assert(false);
 		}
-		return -1;
+		return 0;
 	}
 
 	static size_t NumMoveSize(size_t size)
@@ -272,8 +272,8 @@ struct Span
 	Span* _prev = nullptr;		// 双向链表结构
 	Span* _next = nullptr;
 
-	size_t _objSize = 0;		// 切好的小对象的大小
-	size_t _useCount = 0;		// 切好的小内存块，被分配给thread cache的数量
+	size_t _objSize = 0;		// 切成的小块对象的大小
+	size_t _useCount = 0;		// 切成的小内存块，被分配给thread cache的数量
 	void* _freeList = nullptr;	// 管理切好的小内存块的自由链表
 
 	bool _isUse = false;		// 是否在被使用

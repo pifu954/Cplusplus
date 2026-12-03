@@ -62,10 +62,10 @@ Span* PageCache::NewSpan(size_t k)
 			_idSpanMap.set(nspan->_pageId + nspan->_n - 1, nspan);
 
 			// 建立id和span的映射，方便central cache回收小块内存时，查找对应的span
-			for (PAGE_ID i = 0; i < kspan->_n; i++)
+			for (PAGE_ID j = 0; j < kspan->_n; j++)
 			{
 				// _idSpanMap[kspan->_pageId + i] = kspan;
-				_idSpanMap.set(kspan->_pageId + i, kspan);
+				_idSpanMap.set(kspan->_pageId + j, kspan);
 			}
 
 			return kspan;
@@ -110,9 +110,8 @@ void PageCache::ReleaseSpanToPageCache(Span* span)
 	// 大于128 page的直接还给堆
 	if (span->_n > NPAGES - 1)
 	{
-		size_t size = span->_objSize;
 		void* ptr = (void*)(span->_pageId << PAGE_SHIFT);
-		SystemFree(ptr, size);
+		SystemFree(ptr, span->_n);
 		//delete span;
 		_spanPool.Delete(span);
 
