@@ -99,7 +99,7 @@ build\bench.exe 50000 3
 | # | 问题 | 影响 | 状态 |
 | --- | --- | --- | --- |
 | 1 | 页号映射只覆盖 4GB（`PageMap1<32-PAGE_SHIFT>`），x64 上 `set()` 越界写 | 直接崩溃，且是否触发取决于地址 | 已修（`PageMap64.h`） |
-| 2 | 大块（>256KB）span 未置 `_isUse=true`，被页合并吞掉相邻活对象 | 释放大块必崩 | 已修（一行，`patch/APPLY.md`） |
+| 2 | 大块（>256KB）span 未置 `_isUse=true`，被页合并吞掉相邻活对象 | 释放大块必崩 | 已修（一行，见 [DESIGN.md](DESIGN.md) 缺陷 2） |
 | 3 | 源码 GBK，Linux 编译不过 | 无法跨平台 | 待修（`PORTING_LINUX.md`） |
 | 4 | `SystemAlloc` 用 `kpage << 13` 硬编码，与 `PAGE_SHIFT` 脱钩 | 改页大小时静默出错 | 待修 |
 | 5 | 大块 span 释放时把字节数当页数传给 `SystemFree` | Windows 上被忽略，Linux 上 munmap 长度错 | 待修 |
@@ -115,6 +115,7 @@ DESIGN.md               设计说明与缺陷清单（面试深挖底稿）
 BENCHMARK.md            评测方法论：为什么这么测、哪些坑
 PORTING_LINUX.md        Linux 移植补丁（12.20 用）
 PageMap64.h             64 位安全的页号映射
+bench/probe_pageid.cpp   缺陷 1 的回归测试
 ```
 
 ## 许可
