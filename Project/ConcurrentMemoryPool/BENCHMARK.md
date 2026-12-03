@@ -23,7 +23,7 @@
 size_t begin1 = clock();   // 进程 CPU 时间
 ```
 
-多线程下各线程的 CPU 时间**累加**。4 线程跑 10 秒，`clock()` 会报 40 秒。所以 `Benchmark.cpp` 里"4 线程 concurrent alloc 花费 19ms"这个数，和单线程的 19ms 根本不是一个东西，**跨线程数不可比**。
+多线程下各线程的 CPU 时间**累加**。4 线程跑 10 秒，`clock()` 会报 40 秒。所以早期的 `Benchmark.cpp`（已删除）里"4 线程 concurrent alloc 花费 19ms"这个数，和单线程的 19ms 根本不是一个东西，**跨线程数不可比**。
 
 更麻烦的是：你简历上那句"优化 15%"如果也是这么测的，得重测。
 
@@ -49,7 +49,7 @@ gNsPerTick = (steady_clock 走过的纳秒数) / (rdtsc 差值);
 
 ### 4. `printf("%u", size_t)` —— 64 位平台上打印垃圾
 
-`Benchmark.cpp` 里：
+早期的 `Benchmark.cpp`（已删除）里：
 
 ```cpp
 printf("... 花费：%u ms\n", malloc_costtime.load());   // size_t 用 %u
