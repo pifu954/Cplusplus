@@ -72,27 +72,26 @@ if(WIN32)
   target_link_libraries(bench PRIVATE psapi)
 endif()
 
-# 缺陷 1（页号映射 4GB）的最小复现 / 回归测试
-add_executable(probe patch/probe_pageid.cpp)
-target_link_libraries(probe PRIVATE mempool)
-if(MSVC AND NOT MP_UTF8_SOURCES)
-  target_compile_options(probe PRIVATE /utf-8)
-endif()
-
-# 注意：test.cpp 里的 main() 是注释掉的（手动测试用），所以不进构建。
-# 想跑它就把 main 取消注释，然后：
-#   add_executable(selftest test.cpp)
-#   target_link_libraries(selftest PRIVATE mempool)
-
-message(STATUS "MP_ROOT        = ${MP_ROOT}")
-message(STATUS "MP_SANITIZE    = '${MP_SANITIZE}'")
-message(STATUS "MP_UTF8_SOURCES= ${MP_UTF8_SOURCES}")
-message(STATUS "CMAKE_BUILD_TYPE = ${CMAKE_BUILD_TYPE}")
-
+# ---------------------------------------------------------------- 测试
 enable_testing()
+
+# 缺陷 1：页号映射只覆盖 4GB，x64 上越界写
+add_executable(test_pagemap tests/test_pagemap.cpp)
+target_link_libraries(test_pagemap PRIVATE mempool)
+if(MSVC AND NOT MP_UTF8_SOURCES)
+  target_compile_options(test_pagemap PRIVATE /utf-8)
+endif()
+add_test(NAME pagemap COMMAND test_pagemap)
+
+# 缺陷 2：大块 span 未置 _isUse，释放时被合并吞掉相邻活对象
 add_executable(test_bigspan tests/test_bigspan.cpp)
 target_link_libraries(test_bigspan PRIVATE mempool)
 if(MSVC AND NOT MP_UTF8_SOURCES)
   target_compile_options(test_bigspan PRIVATE /utf-8)
 endif()
 add_test(NAME bigspan COMMAND test_bigspan)
+
+message(STATUS "MP_ROOT        = ${MP_ROOT}")
+message(STATUS "MP_SANITIZE    = '${MP_SANITIZE}'")
+message(STATUS "MP_UTF8_SOURCES= ${MP_UTF8_SOURCES}")
+message(STATUS "CMAKE_BUILD_TYPE = ${CMAKE_BUILD_TYPE}")
