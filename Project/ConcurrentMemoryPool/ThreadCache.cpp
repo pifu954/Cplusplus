@@ -9,7 +9,7 @@ void* ThreadCache::FetchFromCentralCache(size_t index, size_t size)
 	// 3、申请字节越大，一次向control cache申请的batchNum就越小
 	// 4、申请字节越小，一次向control cache申请的batchNum就越大
 	// batchNum：申请小块内存的数量
-	size_t batchNum = min(_freeLists[index].MaxSize(), SizeClass::NumMoveSize(size));
+	size_t batchNum = std::min(_freeLists[index].MaxSize(), SizeClass::NumMoveSize(size));
 	if (_freeLists[index].MaxSize() == batchNum)
 	{
 		_freeLists[index].MaxSize() += 1;

@@ -20,4 +20,4 @@ private:
 };
 
 // Thread Local Storage（线程局部存储）TLS
-static _declspec(thread) ThreadCache* TLS_ThreadCache = nullptr;
+inline thread_local ThreadCache* TLS_ThreadCache = nullptr;

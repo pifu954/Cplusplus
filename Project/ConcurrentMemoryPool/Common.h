@@ -5,12 +5,17 @@
 #include <algorithm>
 #include <unordered_map>
 #include <map>
-
 #include <time.h>
 #include <assert.h>
-
 #include <thread>
 #include <mutex>
+#include <cstdint>
+#include <new>
+#include <cstring>
+#ifndef _WIN32
+#include <sys/mman.h>
+#include <unistd.h>
+#endif
 
 using std::cout;
 using std::endl;
@@ -19,12 +24,9 @@ static const int MAX_BYTES = 256 * 1024;
 static const int NFREELISTS = 208;
 static const int NPAGES = 129;
 static const int PAGE_SHIFT = 13;
+typedef size_t PAGE_ID;
 
-#ifdef _WIN32
-	typedef size_t PAGE_ID;
-#else
-	// Linux...
-#endif
+static const size_t PAGE_SIZE = static_cast<size_t>(1) << PAGE_SHIFT;
 
 #ifdef _WIN32
 	#include <windows.h>
@@ -35,11 +37,27 @@ static const int PAGE_SHIFT = 13;
 // 直接去堆上按页申请空间
 inline static void* SystemAlloc(size_t kpage)
 {
+	size_t bytes = kpage << PAGE_SHIFT;
+	void* ptr = nullptr;
 #ifdef _WIN32
 	void* ptr = VirtualAlloc(nullptr, kpage << 13,
 		MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 #else
-	// Linux下使用brk mmap等
+	void* base = mmap(nullptr, bytes + PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+	if(base == MAP_FAILED)
+		ptr = nullptr;
+	else
+	{
+		uintptr_t raw = reinterpret_cast<uintptr_t>(base);
+		uintptr_t aligned = (raw + PAGE_SIZE - 1) & ~(PAGE_SIZE -1);
+		size_t head = static_cast<size_t>(aligned - raw);
+		size_t tail = bytes + PAGE_SIZE - head - bytes;
+		if(head)
+			munmap(base, head);
+		if(tail)
+			munmap(reinterpret_cast<void*>(aligned + bytes), tail);
+		ptr = reinterpret_cast<void*>(aligned);
+	}
 #endif	
 	if (ptr == nullptr)
 		throw std::bad_alloc();
@@ -51,7 +69,7 @@ inline static void SystemFree(void* ptr, [[maybe_unused]] size_t kpage)
 #ifdef _WIN32
 	VirtualFree(ptr, 0, MEM_RELEASE);
 #else
-	// Linux下使用sbrk unmmap等
+	munmap(ptr, kpage << PAGE_SHIFT);
 #endif
 }
 
