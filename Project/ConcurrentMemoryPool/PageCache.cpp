@@ -41,7 +41,7 @@ Span* PageCache::NewSpan(size_t k)
 		if (!_spanLists[i].Empty())
 		{
 			Span* nspan = _spanLists[i].PopFront();
-			Span* kspan = new Span;
+			Span* kspan = _spanPool.New();
 
 			// 在nSpan的头部切一个k页下来
 			// k页span返回
