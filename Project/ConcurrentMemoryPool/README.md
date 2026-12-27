@@ -4,7 +4,7 @@
 
 **它解决什么问题**：多线程下 `malloc/free` 的竞争落在全局堆锁上，吞吐随线程数上升反而下降。这里把绝大部分分配变成线程私有的无锁操作，只有跨线程的内存流动才加锁。
 
-**当前状态**（2026-12-01）：Windows / MSVC 可编译、可跑基准；Linux 分支待补（见 [PORTING_LINUX.md](PORTING_LINUX.md)）。
+**当前状态**（2026-12-27）：Windows / MSVC 与 Linux / GCC 均可编译、可跑基准。Linux 侧：ctest 2/2、ASan 通过、TSan 0 warning。
 
 ---
 
@@ -48,16 +48,13 @@ build\probe.exe
 > 不要用 `-G "Visual Studio 17 2022"`：CMake 靠 `vswhere` 找 VS，而部分机器上 VS 没在 Installer 注册，
 > 会报 `could not find any instance of Visual Studio`。Ninja + vcvars 不依赖这套注册信息。
 
-### Linux（GCC 13 / Clang 17）
-
-先把源码从 GBK 转成 UTF-8（一次性，见 [PORTING_LINUX.md](PORTING_LINUX.md)）：
+### Linux（GCC 11.4 / Ubuntu 22.04）
 
 ```bash
-for f in *.h *.hpp *.cpp bench/*.cpp; do iconv -f GBK -t UTF-8 "$f" > "$f.u8" && mv "$f.u8" "$f"; done
-
-cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMP_UTF8_SOURCES=ON
-cmake --build build -j
-./build/bench 50000 3
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMP_UTF8_SOURCES=ON
+cmake --build build -j2
+ctest --test-dir build --output-on-failure
+./build/bench 10000 1
 ```
 
 ### 带检查构建
@@ -94,6 +91,17 @@ cmake -B build-tsan -DMP_SANITIZE=thread  -DMP_UTF8_SOURCES=ON && cmake --build 
 
 ⚠️ 这组数字是在应用了 [PageMap64.h](PageMap64.h) 之后测的。原实现的页号映射只覆盖 4GB 地址空间，在 x64 上会直接崩，详见 [DESIGN.md](DESIGN.md) 缺陷 1。
 
+### Linux 实测（2026-12-27）
+
+阿里云 ECS 2 vCPU / 2 GiB，Ubuntu 22.04，GCC 11.4.0，Ninja，RelWithDebInfo；`./build/bench 10000 1`（单线程）：
+
+| allocator | threads | Mops/s | peakRSS(MB) | mean(ns) | P50(ns) | P99(ns) | P999(ns) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| cruntime malloc | 1 | 0.31 | 26.4 | 2271.2 | 2812.1 | 5821.9 | 57544.9 |
+| **ConcurrentAlloc** | 1 | **0.86** | 51.5 | 208.2 | 12.0 | 2530.5 | 45455.6 |
+
+> 2 vCPU 云服务器，CPU 与上面的 Windows 本机不同，**不能直接比**；这一组只证明 Linux 移植后行为一致（吞吐约 2.8×，P50 低两个数量级）。
+> Sanitizer：ASan `bench 10000 1` 无报错；TSan `bench 5000 1` **0 warning**（插桩下数字不可比）。
 复现：
 
 ```bat
@@ -107,9 +115,10 @@ build\bench.exe 50000 3
 | --- | --- | --- | --- |
 | 1 | 页号映射只覆盖 4GB（`PageMap1<32-PAGE_SHIFT>`），x64 上 `set()` 越界写 | 直接崩溃，且是否触发取决于地址 | 已修（`PageMap64.h`） |
 | 2 | 大块（>256KB）span 未置 `_isUse=true`，被页合并吞掉相邻活对象 | 释放大块必崩 | 已修（一行，见 [DESIGN.md](DESIGN.md) 缺陷 2） |
-| 3 | 源码 GBK，Linux 编译不过 | 无法跨平台 | 待修（`PORTING_LINUX.md`） |
-| 4 | `SystemAlloc` 用 `kpage << 13` 硬编码，与 `PAGE_SHIFT` 脱钩 | 改页大小时静默出错 | 待修 |
-| 5 | 大块 span 释放时把字节数当页数传给 `SystemFree` | Windows 上被忽略，Linux 上 munmap 长度错 | 待修 |
+| 3 | 源码 GBK，Linux 编译不过 | 无法跨平台 | 已修（转 UTF-8；`tests/test_pagemap.cpp` 另为 UTF-16→UTF-8） |
+| 4 | `SystemAlloc` 用 `kpage << 13` 硬编码，与 `PAGE_SHIFT` 脱钩 | 改页大小时静默出错 | 已修（改 `PAGE_SHIFT`） |
+| 5 | 大块 span 释放时把字节数当页数传给 `SystemFree` | Windows 上被忽略，Linux 上 munmap 长度错 | 已修（传 `span->_n`） |
+| 6 | `PageCache::NewSpan` 切分路径用裸 `new Span`，未走对象池 → LSan 报 leak | 30+ 个 Span 永不回收 | 已修（改 `_spanPool.New()`） |
 
 完整分析和验证过程见 [DESIGN.md](DESIGN.md)。
 
